@@ -100,46 +100,6 @@ function getLocalizedShops(lang) {
   return shops.map((shop) => localizeShop(shop, lang));
 }
 
-function buildSeoKeywords(shops, options = {}) {
-  const keywords = new Set();
-
-  shops.forEach((shop) => {
-    if (!shop || typeof shop !== 'object') {
-      return;
-    }
-
-    const shopKeywords = Array.isArray(shop.seoKeywords) ? shop.seoKeywords : [];
-
-    shopKeywords.forEach((keyword) => {
-      if (typeof keyword !== 'string') {
-        return;
-      }
-
-      const normalized = keyword.trim();
-
-      if (normalized) {
-        keywords.add(normalized);
-      }
-    });
-  });
-
-  const extraKeywords = Array.isArray(options.extraKeywords) ? options.extraKeywords : [];
-
-  extraKeywords.forEach((keyword) => {
-    if (typeof keyword !== 'string') {
-      return;
-    }
-
-    const normalized = keyword.trim();
-
-    if (normalized) {
-      keywords.add(normalized);
-    }
-  });
-
-  return [...keywords];
-}
-
 function normalizeKeywords(keywords) {
   if (!Array.isArray(keywords)) {
     return [];
@@ -254,20 +214,15 @@ function renderIndex(req, res) {
       shops: localizedShops.filter((shop) => shop.category === category),
     }))
     .filter((group) => Array.isArray(group.shops) && group.shops.length > 0);
-  const translationSeoKeywords =
-    res.locals.t &&
-    res.locals.t.seo &&
-    Array.isArray(res.locals.t.seo.areaKeywords)
-      ? res.locals.t.seo.areaKeywords
-      : [];
-
   const homeSeo = buildHomeSeoContent(localizedShops, res.locals.t);
-  const seoKeywords = buildSeoKeywords(localizedShops, {
-    extraKeywords: [
-      ...translationSeoKeywords,
-      ...homeSeo.keywordHighlights,
-    ],
-  });
+  const { searchKeywords = [], areaKeywords = [] } = (res.locals.t && res.locals.t.seo) || {};
+  // 페이지에는 앞의 40개만 들어가므로 중요한 검색어를 먼저 둡니다.
+  const seoKeywords = uniqueKeywords([
+    ...homeSeo.keywordHighlights,
+    ...searchKeywords,
+    ...localizedShops.flatMap((shop) => shop.seoKeywords || []),
+    ...areaKeywords,
+  ]);
 
   res.render('index', {
     shopsByCategory,

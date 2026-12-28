@@ -2,7 +2,7 @@ const crypto = require('crypto');
 
 const SESSION_COOKIE = 'admin_session';
 const SESSION_MS = 12 * 60 * 60 * 1000;
-const MIN_PASSWORD_LENGTH = 10;
+const MIN_PASSWORD_LENGTH = 5;
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES_PER_CLIENT = 10;
 const MAX_FAILURES_TOTAL = 200;
