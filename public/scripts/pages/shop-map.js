@@ -147,22 +147,9 @@
 
   function renderPanel() {
     const visible = selectedPlace ? getVisibleCards(selectedPlace) : [];
-    panel.innerHTML = '';
+    // 목록의 카드를 그대로 복사해 같은 모양으로 보여줍니다.
+    panel.replaceChildren(...visible.map((card) => card.cloneNode(true)));
     panel.hidden = !visible.length;
-
-    visible.forEach((card) => {
-      const link = createElement('a', 'shop-map-view__shop');
-      link.href = card.href;
-      const info = createElement('span', 'shop-map-view__shop-info');
-      info.appendChild(createElement('strong', '', getName(card)));
-      info.appendChild(createElement('span', 'shop-card__category', card.dataset.category));
-      card.querySelectorAll('[data-shop-hours], [data-shop-status]').forEach((element) => {
-        info.appendChild(element.cloneNode(true));
-      });
-      link.appendChild(createPicture(card, 'shop-map-view__shop-image'));
-      link.appendChild(info);
-      panel.appendChild(link);
-    });
   }
 
   function renderPin(place, visible) {
