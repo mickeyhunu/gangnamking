@@ -73,6 +73,15 @@
   border-radius: inherit;
 }
 
+.shop-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 3rem;
+}
+
 .shop-card__body {
   padding: 1.6rem;
   display: flex;
@@ -121,28 +130,14 @@
 .shop-card__meta-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
 }
 
 .shop-card__meta-row .shop-card__link {
   margin-top: 0;
-}
-
-.shop-card__contact {
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
-
-.shop-card__contact strong {
-  color: var(--color-text);
-}
-
-.shop-card__contact a {
-  color: inherit;
-  font-weight: 600;
+  margin-left: auto;
 }
 
 .shop-card__link {
@@ -215,6 +210,8 @@
 
   .shop-card__meta {
     display: block;
+    /* 우측 상단 영업 상태와 겹치지 않게 합니다. */
+    max-width: calc(100% - 5.5rem);
     font-size: 0.82rem;
   }
 

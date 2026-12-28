@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>사진 관리 로그인</title>
+    <link rel="stylesheet" href="/styles/pages/admin.css" />
+  </head>
+  <body class="login-page">
+    <main class="login">
+      <h1>사진 관리</h1>
+      <% if (isConfigured) { %>
+        <form method="post" action="/admin/login">
+          <label for="password">비밀번호</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+          <% if (error) { %><p class="login__error" role="alert"><%= error %></p><% } %>
+          <button class="button button--primary" type="submit">로그인</button>
+        </form>
+      <% } else { %>
+        <p>아직 비밀번호가 없어 사용할 수 없습니다. 서버의 <code>.env</code> 파일에 <code>ADMIN_PASSWORD</code>를 10자 이상으로 넣고 서버를 재시작해 주세요.</p>
+      <% } %>
+    </main>
+  </body>
+</html>

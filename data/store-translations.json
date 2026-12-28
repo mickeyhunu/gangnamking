@@ -1,0 +1,743 @@
+{
+  "terms": {
+    "가라오케": {
+      "en": "Karaoke",
+      "zh": "卡拉OK",
+      "ja": "カラオケ"
+    },
+    "강남구": {
+      "en": "Gangnam-gu",
+      "zh": "江南區",
+      "ja": "江南区"
+    },
+    "강남대로": {
+      "en": "Gangnam-daero",
+      "zh": "江南大路",
+      "ja": "江南大路"
+    },
+    "갤러리": {
+      "en": "Gallery",
+      "zh": "GALLERY",
+      "ja": "ギャラリー"
+    },
+    "갤럭시": {
+      "en": "Galaxy",
+      "zh": "GALAXY",
+      "ja": "ギャラクシー"
+    },
+    "공공칠": {
+      "en": "007",
+      "zh": "007",
+      "ja": "007"
+    },
+    "괜찮아": {
+      "en": "Gwaenchana",
+      "zh": "GWAENCHANA",
+      "ja": "ケンチャナ"
+    },
+    "구구단": {
+      "en": "Gugudan",
+      "zh": "GUGUDAN",
+      "ja": "ググダン"
+    },
+    "굿데이": {
+      "en": "Good Day",
+      "zh": "GOOD DAY",
+      "ja": "グッドデイ"
+    },
+    "굿플레이스": {
+      "en": "Good Place",
+      "zh": "GOOD PLACE",
+      "ja": "グッドプレイス"
+    },
+    "나루터로": {
+      "en": "Naruteo-ro",
+      "zh": "Naruteo路",
+      "ja": "ナルト路"
+    },
+    "네임드": {
+      "en": "Named",
+      "zh": "NAMED",
+      "ja": "ネームド"
+    },
+    "논현동": {
+      "en": "Nonhyeon-dong",
+      "zh": "論峴洞",
+      "ja": "論峴洞"
+    },
+    "논현로": {
+      "en": "Nonhyeon-ro",
+      "zh": "論峴路",
+      "ja": "論峴路"
+    },
+    "다미아": {
+      "en": "Damia",
+      "zh": "DAMIA",
+      "ja": "ダミア"
+    },
+    "다소다": {
+      "en": "Dasoda",
+      "zh": "DASODA",
+      "ja": "ダソダ"
+    },
+    "대치동": {
+      "en": "Daechi-dong",
+      "zh": "大峙洞",
+      "ja": "大峙洞"
+    },
+    "더갤러리": {
+      "en": "The Gallery",
+      "zh": "THE GALLERY",
+      "ja": "ザ・ギャラリー"
+    },
+    "더글로리": {
+      "en": "The Glory",
+      "zh": "THE GLORY",
+      "ja": "ザ・グローリー"
+    },
+    "데이지": {
+      "en": "Daisy",
+      "zh": "DAISY",
+      "ja": "デイジー"
+    },
+    "도깨비": {
+      "en": "Dokkaebi",
+      "zh": "DOKKAEBI",
+      "ja": "トッケビ"
+    },
+    "도산대로": {
+      "en": "Dosan-daero",
+      "zh": "島山大路",
+      "ja": "島山大路"
+    },
+    "디오픈": {
+      "en": "The Open",
+      "zh": "THE OPEN",
+      "ja": "ジ・オープン"
+    },
+    "디저트": {
+      "en": "Dessert",
+      "zh": "DESSERT",
+      "ja": "デザート"
+    },
+    "디즈니": {
+      "en": "Disney",
+      "zh": "DISNEY",
+      "ja": "ディズニー"
+    },
+    "라이징": {
+      "en": "Rising",
+      "zh": "RISING",
+      "ja": "ライジング"
+    },
+    "레이디": {
+      "en": "Lady",
+      "zh": "LADY",
+      "ja": "レディ"
+    },
+    "레이블": {
+      "en": "Label",
+      "zh": "LABEL",
+      "ja": "レーベル"
+    },
+    "루미에르": {
+      "en": "Lumiere",
+      "zh": "LUMIERE",
+      "ja": "ルミエール"
+    },
+    "루이즈": {
+      "en": "Louise",
+      "zh": "LOUISE",
+      "ja": "ルイーズ"
+    },
+    "루트": {
+      "en": "Route",
+      "zh": "ROUTE",
+      "ja": "ルート"
+    },
+    "리조트": {
+      "en": "Resort",
+      "zh": "RESORT",
+      "ja": "リゾート"
+    },
+    "마카롱": {
+      "en": "Macaron",
+      "zh": "MACARON",
+      "ja": "マカロン"
+    },
+    "망고": {
+      "en": "Mango",
+      "zh": "MANGO",
+      "ja": "マンゴー"
+    },
+    "멀리건": {
+      "en": "Mulligan",
+      "zh": "MULLIGAN",
+      "ja": "マリガン"
+    },
+    "메이비": {
+      "en": "Maybe",
+      "zh": "MAYBE",
+      "ja": "メイビー"
+    },
+    "미슐랭": {
+      "en": "Michelin",
+      "zh": "MICHELIN",
+      "ja": "ミシュラン"
+    },
+    "바빌론": {
+      "en": "Babylon",
+      "zh": "BABYLON",
+      "ja": "バビロン"
+    },
+    "바지": {
+      "en": "Baji",
+      "zh": "BAJI",
+      "ja": "バジ"
+    },
+    "베이직": {
+      "en": "Basic",
+      "zh": "BASIC",
+      "ja": "ベーシック"
+    },
+    "보스턴": {
+      "en": "Boston",
+      "zh": "BOSTON",
+      "ja": "ボストン"
+    },
+    "봉은사로": {
+      "en": "Bongeunsa-ro",
+      "zh": "奉恩寺路",
+      "ja": "奉恩寺路"
+    },
+    "블랙홀": {
+      "en": "Black Hole",
+      "zh": "BLACK HOLE",
+      "ja": "ブラックホール"
+    },
+    "블렌딩": {
+      "en": "Blending",
+      "zh": "BLENDING",
+      "ja": "ブレンディング"
+    },
+    "비기닝": {
+      "en": "Beginning",
+      "zh": "BEGINNING",
+      "ja": "ビギニング"
+    },
+    "사라있네": {
+      "en": "Sara-itne",
+      "zh": "莎拉伊內",
+      "ja": "サラインネ"
+    },
+    "삼성동": {
+      "en": "Samseong-dong",
+      "zh": "三成洞",
+      "ja": "三成洞"
+    },
+    "서초구": {
+      "en": "Seocho-gu",
+      "zh": "瑞草區",
+      "ja": "瑞草区"
+    },
+    "석촌동": {
+      "en": "Seokchon-dong",
+      "zh": "石村洞",
+      "ja": "石村洞"
+    },
+    "석촌호수로": {
+      "en": "Seokchonhosu-ro",
+      "zh": "石村湖水路",
+      "ja": "石村湖水路"
+    },
+    "선릉로": {
+      "en": "Seolleung-ro",
+      "zh": "宣陵路",
+      "ja": "宣陵路"
+    },
+    "세이렌": {
+      "en": "Siren",
+      "zh": "SIREN",
+      "ja": "セイレーン"
+    },
+    "소나무": {
+      "en": "Sonamu",
+      "zh": "SONAMU",
+      "ja": "ソナム"
+    },
+    "송파구": {
+      "en": "Songpa-gu",
+      "zh": "松坡區",
+      "ja": "松坡区"
+    },
+    "수목원": {
+      "en": "Sumokwon",
+      "zh": "樹木園",
+      "ja": "樹木園"
+    },
+    "스테이": {
+      "en": "Stay",
+      "zh": "STAY",
+      "ja": "ステイ"
+    },
+    "시그넷": {
+      "en": "Signet",
+      "zh": "SIGNET",
+      "ja": "シグネット"
+    },
+    "신사동": {
+      "en": "Sinsa-dong",
+      "zh": "新沙洞",
+      "ja": "新沙洞"
+    },
+    "썸데이": {
+      "en": "Someday",
+      "zh": "SOMEDAY",
+      "ja": "サムデイ"
+    },
+    "쎄미": {
+      "en": "Semi",
+      "zh": "SEMI",
+      "ja": "セミ"
+    },
+    "아르떼": {
+      "en": "Arte",
+      "zh": "ARTE",
+      "ja": "アルテ"
+    },
+    "아우라": {
+      "en": "Aura",
+      "zh": "AURA",
+      "ja": "オーラ"
+    },
+    "알파벳": {
+      "en": "Alphabet",
+      "zh": "ALPHABET",
+      "ja": "アルファベット"
+    },
+    "어게인": {
+      "en": "Again",
+      "zh": "AGAIN",
+      "ja": "アゲイン"
+    },
+    "어나더": {
+      "en": "Another",
+      "zh": "ANOTHER",
+      "ja": "アナザー"
+    },
+    "언주로": {
+      "en": "Eonju-ro",
+      "zh": "彥州路",
+      "ja": "彦州路"
+    },
+    "에덴": {
+      "en": "Eden",
+      "zh": "EDEN",
+      "ja": "エデン"
+    },
+    "에이원": {
+      "en": "A-One",
+      "zh": "A-ONE",
+      "ja": "エーワン"
+    },
+    "에테르": {
+      "en": "Ether",
+      "zh": "ETHER",
+      "ja": "エーテル"
+    },
+    "엔나인": {
+      "en": "N9",
+      "zh": "N9",
+      "ja": "エヌナイン"
+    },
+    "엘리스": {
+      "en": "Alice",
+      "zh": "ALICE",
+      "ja": "アリス"
+    },
+    "역삼동": {
+      "en": "Yeoksam-dong",
+      "zh": "驛三洞",
+      "ja": "駅三洞"
+    },
+    "영동대로": {
+      "en": "Yeongdong-daero",
+      "zh": "永東大路",
+      "ja": "永東大路"
+    },
+    "오로라": {
+      "en": "Aurora",
+      "zh": "AURORA",
+      "ja": "オーロラ"
+    },
+    "오스카": {
+      "en": "Oscar",
+      "zh": "OSCAR",
+      "ja": "オスカー"
+    },
+    "오후 9시 이전": {
+      "en": "Before 9 PM",
+      "zh": "晚上9點前",
+      "ja": "21時以前"
+    },
+    "오후 9시 이후": {
+      "en": "After 9 PM",
+      "zh": "晚上9點後",
+      "ja": "21時以降"
+    },
+    "옥타곤": {
+      "en": "Octagon",
+      "zh": "OCTAGON",
+      "ja": "オクタゴン"
+    },
+    "온리원": {
+      "en": "Only One",
+      "zh": "ONLY ONE",
+      "ja": "オンリーワン"
+    },
+    "워라벨": {
+      "en": "Worabel",
+      "zh": "WORABEL",
+      "ja": "ウォラベル"
+    },
+    "원픽": {
+      "en": "One Pick",
+      "zh": "ONE PICK",
+      "ja": "ワンピック"
+    },
+    "웸블리": {
+      "en": "Wembley",
+      "zh": "WEMBLEY",
+      "ja": "ウェンブリー"
+    },
+    "유니크": {
+      "en": "Unique",
+      "zh": "UNIQUE",
+      "ja": "ユニーク"
+    },
+    "인트로": {
+      "en": "Intro",
+      "zh": "INTRO",
+      "ja": "イントロ"
+    },
+    "일프로": {
+      "en": "Il Pro",
+      "zh": "IL PRO",
+      "ja": "イルプロ"
+    },
+    "임팩트": {
+      "en": "Impact",
+      "zh": "IMPACT",
+      "ja": "インパクト"
+    },
+    "잠원동": {
+      "en": "Jamwon-dong",
+      "zh": "蠶院洞",
+      "ja": "蚕院洞"
+    },
+    "잭리빈": {
+      "en": "Jack Rivin",
+      "zh": "JACK RIVIN",
+      "ja": "ジャックリビン"
+    },
+    "정빠": {
+      "en": "Jeongppa",
+      "zh": "JEONGPPA",
+      "ja": "チョンッパ"
+    },
+    "제우스": {
+      "en": "Zeus",
+      "zh": "ZEUS",
+      "ja": "ゼウス"
+    },
+    "주파수": {
+      "en": "Jupasu",
+      "zh": "JUPASU",
+      "ja": "ジュパス"
+    },
+    "줄리아나": {
+      "en": "Juliana",
+      "zh": "JULIANA",
+      "ja": "ジュリアナ"
+    },
+    "쩜오": {
+      "en": "Jjeomo",
+      "zh": "JJEOMO",
+      "ja": "チョモ"
+    },
+    "청담동": {
+      "en": "Cheongdam-dong",
+      "zh": "清潭洞",
+      "ja": "清潭洞"
+    },
+    "켈리": {
+      "en": "Kelly",
+      "zh": "KELLY",
+      "ja": "ケリー"
+    },
+    "코드원": {
+      "en": "Code One",
+      "zh": "CODE ONE",
+      "ja": "コードワン"
+    },
+    "퀄리티": {
+      "en": "Quality",
+      "zh": "QUALITY",
+      "ja": "クオリティ"
+    },
+    "크크": {
+      "en": "Keukeu",
+      "zh": "KEUKEU",
+      "ja": "クク"
+    },
+    "클래스": {
+      "en": "Class",
+      "zh": "CLASS",
+      "ja": "クラス"
+    },
+    "킹스맨": {
+      "en": "Kingsman",
+      "zh": "KINGSMAN",
+      "ja": "キングスマン"
+    },
+    "타이밍": {
+      "en": "Timing",
+      "zh": "TIMING",
+      "ja": "タイミング"
+    },
+    "타임즈": {
+      "en": "Times",
+      "zh": "TIMES",
+      "ja": "タイムズ"
+    },
+    "테란": {
+      "en": "Terran",
+      "zh": "TERRAN",
+      "ja": "テラン"
+    },
+    "테헤란로": {
+      "en": "Teheran-ro",
+      "zh": "德黑蘭路",
+      "ja": "テヘラン路"
+    },
+    "텐카페": {
+      "en": "Ten Cafe",
+      "zh": "TEN CAFE",
+      "ja": "テンカフェ"
+    },
+    "텐프로": {
+      "en": "Ten Pro",
+      "zh": "TEN PRO",
+      "ja": "テンプロ"
+    },
+    "트리니티": {
+      "en": "Trinity",
+      "zh": "TRINITY",
+      "ja": "トリニティ"
+    },
+    "트리플": {
+      "en": "Triple",
+      "zh": "TRIPLE",
+      "ja": "トリプル"
+    },
+    "파티원": {
+      "en": "Party One",
+      "zh": "PARTY ONE",
+      "ja": "パーティーワン"
+    },
+    "퍼블릭": {
+      "en": "Public",
+      "zh": "公關",
+      "ja": "パブリック"
+    },
+    "퍼스트": {
+      "en": "First",
+      "zh": "FIRST",
+      "ja": "ファースト"
+    },
+    "퍼펙트": {
+      "en": "Perfect",
+      "zh": "PERFECT",
+      "ja": "パーフェクト"
+    },
+    "프렌즈": {
+      "en": "Friends",
+      "zh": "FRIENDS",
+      "ja": "フレンズ"
+    },
+    "플러팅": {
+      "en": "Flirting",
+      "zh": "FLIRTING",
+      "ja": "フラーティング"
+    },
+    "피카소": {
+      "en": "Picasso",
+      "zh": "PICASSO",
+      "ja": "ピカソ"
+    },
+    "하이퍼블릭": {
+      "en": "Hyperpublic",
+      "zh": "超級公關",
+      "ja": "ハイパーパブリック"
+    },
+    "헤르티지": {
+      "en": "Heritage",
+      "zh": "HERITAGE",
+      "ja": "ヘリテージ"
+    },
+    "호빠": {
+      "en": "Host Bar",
+      "zh": "牛郎店",
+      "ja": "ホストバー"
+    },
+    "홈런볼": {
+      "en": "Home Run Ball",
+      "zh": "HOME RUN BALL",
+      "ja": "ホームランボール"
+    },
+    "전 시간대": {
+      "en": "All Hours",
+      "zh": "全時段",
+      "ja": "全時間帯"
+    },
+    "지우 대표": {
+      "en": "Jiwoo (Representative)",
+      "zh": "Jiwoo 代表",
+      "ja": "ジウ 代表"
+    }
+  },
+  "stores": {
+    "1": {
+      "name": "달토",
+      "en": {
+        "id": "gangnam-running-rabbit-karaoke-hyperpublic",
+        "name": "Running Rabbit Hyperpublic",
+        "seoKeywords": [
+          "Gangnam Running Rabbit",
+          "Running Rabbit hyperpublic",
+          "Gangnam shirt room",
+          "Gangnam karaoke lounge"
+        ]
+      },
+      "ja": {
+        "id": "江南-ランニングラビット-カラオケ-ハイパーパブリック",
+        "name": "ランニングラビット ハイパーパブリック",
+        "seoKeywords": [
+          "江南 ランニングラビット",
+          "ランニングラビット ハイパーパブリック",
+          "江南 シャツルーム",
+          "江南 カラオケラウンジ"
+        ]
+      },
+      "zh": {
+        "id": "江南-奔兔-卡拉OK-超級公關",
+        "name": "奔兔超級公關",
+        "seoKeywords": [
+          "江南奔兔",
+          "奔兔超級公關",
+          "江南襯衫房",
+          "江南卡拉OK"
+        ]
+      }
+    },
+    "2": {
+      "name": "엘리트",
+      "en": {
+        "id": "gangnam-elite-sara-itne-karaoke-hyperpublic",
+        "name": "Elite (Sara-itne) Hyperpublic",
+        "seoKeywords": [
+          "Gangnam Elite hyperpublic",
+          "Sara-itne lounge",
+          "Gangnam shirt room",
+          "Gangnam karaoke"
+        ]
+      },
+      "ja": {
+        "id": "江南-エリート-サラインネ-カラオケ-ハイパーパブリック",
+        "name": "エリート（サラインネ）ハイパーパブリック",
+        "seoKeywords": [
+          "江南 エリート",
+          "サラインネ ハイパーパブリック",
+          "江南 シャツルーム",
+          "江南 カラオケ"
+        ]
+      },
+      "zh": {
+        "id": "江南-ELITE-莎拉伊內-卡拉OK-超級公關",
+        "name": "ELITE（莎拉伊內）超級公關",
+        "seoKeywords": [
+          "江南ELITE",
+          "莎拉伊內超級公關",
+          "江南襯衫房",
+          "江南卡拉OK"
+        ]
+      }
+    },
+    "4": {
+      "name": "유앤미",
+      "en": {
+        "id": "gangnam-you-and-me-karaoke-hyperpublic",
+        "name": "You&Me Hyperpublic",
+        "seoKeywords": [
+          "Gangnam You&Me",
+          "You and Me hyperpublic",
+          "Jamwon shirt room",
+          "Gangnam karaoke"
+        ]
+      },
+      "ja": {
+        "id": "江南-ユーアンドミー-カラオケ-ハイパーパブリック",
+        "name": "ユーアンドミー ハイパーパブリック",
+        "seoKeywords": [
+          "江南 ユーアンドミー",
+          "ユーアンドミー ハイパーパブリック",
+          "蠶院 シャツルーム",
+          "江南 カラオケ"
+        ]
+      },
+      "zh": {
+        "id": "江南-YOU-AND-ME-卡拉OK-超級公關",
+        "name": "YOU&ME 超級公關",
+        "seoKeywords": [
+          "江南YOU&ME",
+          "YOU&ME超級公關",
+          "蠶院襯衫房",
+          "江南卡拉OK"
+        ]
+      }
+    },
+    "5": {
+      "name": "도파민",
+      "en": {
+        "id": "gangnam-dopamine-karaoke-hyperpublic",
+        "name": "Dopamine Hyperpublic",
+        "seoKeywords": [
+          "Gangnam Dopamine",
+          "Dopamine hyperpublic",
+          "Samseong shirt room",
+          "Gangnam karaoke"
+        ]
+      },
+      "ja": {
+        "id": "江南-ドーパミン-カラオケ-ハイパーパブリック",
+        "name": "ドーパミン ハイパーパブリック",
+        "seoKeywords": [
+          "江南 ドーパミン",
+          "ドーパミン ハイパーパブリック",
+          "三成 シャツルーム",
+          "江南 カラオケ"
+        ]
+      },
+      "zh": {
+        "id": "江南-DOPAMINE-卡拉OK-超級公關",
+        "name": "DOPAMINE 超級公關",
+        "seoKeywords": [
+          "江南DOPAMINE",
+          "DOPAMINE超級公關",
+          "三成襯衫房",
+          "江南卡拉OK"
+        ]
+      }
+    }
+  }
+}

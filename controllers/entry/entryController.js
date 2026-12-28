@@ -40,151 +40,6 @@ function escapeXml(value = '') {
     .replace(/'/g, '&#39;');
 }
 
-function escapeHtml(value = '') {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function buildCompositeSvg(lines, options = {}) {
-  const {
-    defaultFontSize = 24,
-    defaultLineHeight = defaultFontSize * 1.4,
-    padding = 24,
-    background = '#ffffff',
-    textColor = '#111111',
-    borderRadius = 24,
-    borderColor = '#dddddd',
-    borderWidth = 1,
-    minWidth = 480,
-    backgroundType = 'plain',
-    notepadMarginOffset = 68,
-    notepadTextIndent = 16,
-    notepadLineSpacing = defaultLineHeight,
-    notepadLineColor = '#e2e7ff',
-    notepadMarginColor = '#f16b6f',
-    notepadMarginWidth = 2,
-    notepadHoleRadius = 6,
-    notepadHoleSpacing = 110,
-    notepadHoleOffsetX = padding / 2,
-  } = options;
-
-  const isNotepad = backgroundType === 'notepad';
-  const textStartX = isNotepad
-    ? padding + notepadMarginOffset + notepadTextIndent
-    : padding;
-  const rightPadding = isNotepad ? textStartX + 30 : padding;
-
-  const normalizedLines = (Array.isArray(lines) ? lines : [lines]).map((line) =>
-    typeof line === 'string' ? { text: line } : { ...line }
-  );
-
-  if (!normalizedLines.length) {
-    normalizedLines.push({ text: '' });
-  }
-
-  let estimatedWidth = Math.max(minWidth, textStartX + rightPadding);
-  normalizedLines.forEach((line) => {
-    const fontSize = line.fontSize ?? defaultFontSize;
-    const contentWidth = Math.ceil((line.text?.length || 0) * (fontSize * 0.65));
-    estimatedWidth = Math.max(
-      estimatedWidth,
-      textStartX + contentWidth + rightPadding
-    );
-  });
-
-  let totalHeight = padding;
-  const metrics = normalizedLines.map((line, index) => {
-    const fontSize = line.fontSize ?? defaultFontSize;
-    const lineHeight = line.lineHeight ?? defaultLineHeight;
-    const gapBefore = index === 0 ? 0 : line.gapBefore ?? 0;
-    const dy = index === 0 ? 0 : gapBefore + lineHeight;
-
-    totalHeight += index === 0 ? fontSize : dy;
-
-    return {
-      ...line,
-      fontSize,
-      lineHeight,
-      gapBefore,
-      dy,
-    };
-  });
-  totalHeight += padding;
-
-  let textY = padding;
-  const spans = metrics
-    .map((line, index) => {
-      const fontWeight = line.fontWeight ?? 'normal';
-      const content = escapeXml(line.text ?? '');
-
-      if (index === 0) {
-        textY += line.fontSize;
-        return `<tspan x="${textStartX}" y="${textY}" font-size="${line.fontSize}" font-weight="${fontWeight}">${content}</tspan>`;
-      }
-
-      return `<tspan x="${textStartX}" dy="${line.dy}" font-size="${line.fontSize}" font-weight="${fontWeight}">${content}</tspan>`;
-    })
-    .join('');
-
-  const baseBackground = `<rect x="0" y="0" rx="${borderRadius}" ry="${borderRadius}" width="${estimatedWidth}" height="${totalHeight}" fill="${background}" stroke="${borderColor}" stroke-width="${borderWidth}" />`;
-
-  let decorativeLayers = '';
-
-  if (isNotepad) {
-    const horizontalLines = [];
-    const startY = padding + defaultLineHeight;
-    const maxY = totalHeight - padding;
-
-    for (let y = startY; y <= maxY; y += notepadLineSpacing) {
-      horizontalLines.push(
-        `<line x1="${padding}" y1="${y}" x2="${estimatedWidth - padding}" y2="${y}" stroke="${notepadLineColor}" stroke-width="1" />`
-      );
-    }
-
-    const holeElements = [];
-    const holeStartY = padding + notepadHoleRadius + 4;
-    for (let y = holeStartY; y < totalHeight - padding; y += notepadHoleSpacing) {
-      holeElements.push(
-        `<circle cx="${notepadHoleOffsetX}" cy="${y}" r="${notepadHoleRadius}" fill="#ffffff" stroke="#d0d0d0" stroke-width="1" />`
-      );
-    }
-
-    const marginX = padding + notepadMarginOffset;
-    const marginLayer =
-      notepadMarginWidth > 0
-        ? `<line x1="${marginX}" y1="${padding}" x2="${marginX}" y2="${totalHeight - padding}" stroke="${notepadMarginColor}" stroke-width="${notepadMarginWidth}" />`
-        : '';
-
-    decorativeLayers = [
-      ...horizontalLines,
-      marginLayer,
-      ...holeElements,
-    ]
-      .filter(Boolean)
-      .join('\n    ');
-  }
-
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${estimatedWidth}" height="${totalHeight}" role="img">
-  <defs>
-    <style>
-      text { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; fill: ${textColor}; }
-    </style>
-  </defs>
-  ${baseBackground}
-  ${decorativeLayers}
-  <text x="${textStartX}" y="${padding}" font-size="${defaultFontSize}" xml:space="preserve">
-    ${spans}
-  </text>
-</svg>`;
-
-  return { svg, width: estimatedWidth, height: totalHeight };
-}
-
 function buildTodaySvg(text) {
   const width = 800;
   const height = 400;
@@ -225,7 +80,8 @@ async function fetchAllStoreEntries() {
 
   for (const store of stores) {
     const data = await fetchSingleStoreEntries(store.storeNo, store);
-    if (data) {
+    // 출근부 데이터가 있는 가게만 표시합니다.
+    if (data && data.entries.length) {
       results.push(data);
     }
   }
@@ -234,13 +90,6 @@ async function fetchAllStoreEntries() {
 }
 
 const ENTRY_ROW_SIZE = 5;
-
-async function fetchStoreMetadata(storeNo) {
-  const stores = readEntryStores();
-  const store = stores.find((entry) => entry.storeNo === Number(storeNo));
-
-  return store || null;
-}
 
 function readEntryStores() {
   return getShops()
@@ -293,18 +142,6 @@ function buildStoreEntryPayload(store, entries, top5) {
     workerRows: buildWorkerRows(entries),
     topEntries: buildTopEntriesPayload(top5),
   };
-}
-
-function buildEntryRowsHtml(entries) {
-  const entryRows = chunkArray(entries, ENTRY_ROW_SIZE);
-  return entryRows
-    .map((row) => {
-      const names = row
-        .map((entry) => `<span class="entry-name">${escapeHtml(entry.workerName ?? '')}</span>`)
-        .join(' ');
-      return `<div class="entry-row">${names}</div>`;
-    })
-    .join('');
 }
 
 function computeCompositeLayout(lines, options = {}) {
@@ -528,16 +365,6 @@ function buildStoreImageDecorations(layout, top5 = []) {
   `);
 
   return { defs, overlays, overlaysAboveText };
-}
-
-function buildTop5Html(top5) {
-  return top5
-    .map((entry) => {
-      const name = escapeHtml(entry.workerName ?? '');
-      const total = entry.total - 6 ?? 0;
-      return `<li><span class="name"> ${name}</span><span class="score"> - 합계 ${total}</span></li>`;
-    })
-    .join('');
 }
 
 function buildStoreEntryLines(store, entries, top5) {
@@ -794,10 +621,6 @@ async function buildStoreEntriesPayload(storeId) {
 
   if (storeId === 0) {
     const storeDataList = await fetchAllStoreEntries();
-    if (!storeDataList.length) {
-      return { status: 404, payload: { error: '가게를 찾을 수 없습니다.' } };
-    }
-
     const stores = storeDataList.map(({ store, entries, top5 }) =>
       buildStoreEntryPayload(store, entries, top5)
     );
@@ -827,7 +650,6 @@ async function renderStoreEntryImage(req, res, next) {
 
     if (storeId === 0) {
       const storeDataList = await fetchAllStoreEntries();
-      if (!storeDataList.length) return res.status(404).send('가게를 찾을 수 없습니다.');
 
       const lines = buildAllStoreEntryLines(storeDataList);
       const layout = computeCompositeLayout(lines, STORE_IMAGE_OPTIONS);

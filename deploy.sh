@@ -17,7 +17,6 @@ git add .
 git commit -m "Update"
 git push origin main
 
-git restore data/request_logs.jsonl
 git pull --ff-only origin main
 
 git fetch origin

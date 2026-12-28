@@ -1,13 +1,11 @@
 {
   "ko": {
-    "languageCode": "ko",
     "languageName": "한국어",
     "meta": {
       "siteName": "룸빵1번지",
       "defaultTitle": "룸빵1번지",
       "indexTitle": "룸빵1번지 - 강남 룸빵·하이퍼블릭·셔츠룸 최저가 예약",
       "description": "강남, 논현, 역삼 중심 룸빵·하이퍼블릭·셔츠룸·가라오케 업소를 지역별로 비교하고 최저가 예약 혜택과 담당자 상담을 확인하세요.",
-      "shopTitleSuffix": " - 룸빵1번지",
       "shopTitleTemplate": "{{shopName}} - {{district}} {{category}} 가격·예약 | 룸빵1번지",
       "shopDescriptionTemplate": "{{region}} {{shopName}} {{category}} 업소의 가격표, 위치, 영업시간, 담당자 예약 상담 정보를 룸빵1번지에서 확인하세요."
     },
@@ -20,7 +18,7 @@
       }
     },
     "quickRegions": {
-      "label": "지역 빠른 선택"
+      "nationwide": "전국"
     },
     "hero": {
       "filters": {
@@ -48,112 +46,78 @@
         "title": "담당자 정보",
         "name": "담당자",
         "phone": "전화번호",
-        "kakao": "카카오톡",
-        "call": "전화 연결"
+        "kakao": "카카오톡"
       },
       "viewDetails": "자세히 보기",
-      "galleryAltFallback": "분위기",
       "map": {
         "title": "위치 안내",
-        "subtitle": "상호 · 주소 · 영업시간",
         "loading": "지도를 불러오는 중입니다...",
-        "error": "지도를 불러오지 못했습니다. 주소 정보를 다시 확인해주세요.",
-        "authError": "네이버 지도 Open API 인증이 완료되지 않았습니다. 네이버 클라우드 콘솔에서 지도 API 구독과 인증키를 설정해주세요.",
-        "ariaLabel": "{{shopName}}의 지도 위치",
-        "kakaoTitle": "카카오맵 위치안내",
-        "kakaoSearch": "카카오맵에서 보기",
-        "kakaoDirections": "길찾기"
+        "ariaLabel": "{{shopName}}의 지도 위치"
       },
       "pricing": {
         "title": "요금 안내",
         "base": "주대",
         "tc": "TC",
         "rt": "RT",
-        "wt": "WT"
+        "wt": "WT",
+        "inquiry": "요금은 문의해 주세요.",
+        "notes": {
+          "fixed": {
+            "label": "정찰제",
+            "text": "정해진 가격으로 운영하는 정찰제 업소입니다."
+          },
+          "membership": {
+            "label": "멤버십 문의",
+            "text": "멤버십으로 운영됩니다. 이용 안내는 문의해 주세요."
+          },
+          "inquiry": {
+            "label": "문의",
+            "text": "자세한 요금은 문의해 주세요."
+          }
+        },
+        "firstBottle": "첫병",
+        "extraBottle": "뒷병",
+        "firstBottleBasis": "인원별 금액은 첫병 기준입니다.",
+        "rotation": {
+          "label": "로테이션 문의",
+          "text": "TC는 로테이션에 따라 달라지니 문의해 주세요."
+        }
       },
       "entries": {
         "title": "출근부 현황",
         "workerListTitle": "출근부 목록",
         "summaryLabel": "총 출근인원",
         "summaryUnit": "명",
-        "empty": "등록된 출근부 정보가 없습니다.",
         "topListTitle": "오늘의 인기 멤버 TOP 5",
-        "topListEmpty": "멤버 데이터가 없습니다.",
         "topListScoreLabel": "합계",
-        "loading": "출근부 정보를 불러오는 중입니다...",
-        "error": "출근부 정보를 가져오지 못했습니다."
+        "morePrefix": "외",
+        "moreSuffix": "명 더 보기",
+        "chatLink": "클릭하고 강밤톡방 참여 – 강남의 밤 오픈채팅"
       },
       "pricingHighlight": {
         "badge": "업소 정보",
         "region": "지역",
         "category": "업종",
-        "brand": "상호",
-        "perPersonContext": "기준"
+        "brand": "상호"
       },
-      "pricingTable": [
-        {
-          "label": "오후 9시 이전",
-          "charges": {
-            "base": 9,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1인"
-            },
-            {
-              "count": 2,
-              "label": "2인"
-            },
-            {
-              "count": 3,
-              "label": "3인"
-            },
-            {
-              "count": 4,
-              "label": "4인"
-            }
-          ],
-          "amount": {
-            "suffix": "만"
-          }
-        },
-        {
-          "label": "오후 9시 이후",
-          "charges": {
-            "base": 13,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1인"
-            },
-            {
-              "count": 2,
-              "label": "2인"
-            },
-            {
-              "count": 3,
-              "label": "3인"
-            },
-            {
-              "count": 4,
-              "label": "4인"
-            }
-          ],
-          "amount": {
-            "suffix": "만"
-          }
-        }
-      ],
       "gallery": {
         "prev": "이전 이미지",
         "next": "다음 이미지",
         "dotLabel": "{{index}}번 이미지 보기"
+      },
+      "roadAddress": "도로명 주소",
+      "closedDays": "정기 휴무",
+      "roomCount": "룸 수",
+      "oldNames": "이전 상호",
+      "officialHomepage": "공식 홈페이지",
+      "status": {
+        "open": "영업 중",
+        "closed": "영업 종료"
+      },
+      "mapView": {
+        "list": "목록",
+        "map": "지도",
+        "error": "지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
       }
     },
     "notFound": {
@@ -204,7 +168,95 @@
         "강동구",
         "광진구",
         "도봉구",
-        "양천구"
+        "양천구",
+        "강남",
+        "논현",
+        "삼성",
+        "서초",
+        "선릉",
+        "수서",
+        "신논현",
+        "양재",
+        "역삼",
+        "가락",
+        "가산",
+        "강동",
+        "강북",
+        "강서",
+        "건대",
+        "광진",
+        "구로",
+        "구의",
+        "군자",
+        "금천",
+        "길동",
+        "노원",
+        "답십리",
+        "동대문",
+        "마곡",
+        "마포",
+        "면목동",
+        "명동",
+        "목동",
+        "미아",
+        "방이",
+        "방이동",
+        "봉천",
+        "북창",
+        "사가정",
+        "사당",
+        "상봉",
+        "서대문",
+        "서울대",
+        "석계",
+        "성북",
+        "성수동",
+        "송파",
+        "수유",
+        "신길",
+        "신당",
+        "신도림",
+        "신림",
+        "신촌",
+        "쌍문",
+        "양천",
+        "여의도",
+        "연신내",
+        "영등포",
+        "왕십리",
+        "용산",
+        "은평",
+        "을지로",
+        "잠실",
+        "장안",
+        "제기",
+        "종로",
+        "중랑",
+        "창동",
+        "천호",
+        "청량리",
+        "태릉",
+        "합정",
+        "홍대",
+        "화곡",
+        "쩜오",
+        "하퍼",
+        "하이퍼블릭",
+        "셔츠",
+        "셔츠룸",
+        "룸빵",
+        "가라오케",
+        "강남쩜오",
+        "강남하퍼",
+        "강남하이퍼블릭",
+        "강남셔츠",
+        "강남셔츠룸",
+        "강남룸빵",
+        "강남가라오케",
+        "룸빵1번지",
+        "룸빵일번지",
+        "잠실가라오케",
+        "잠실노래방"
       ],
       "priorityKeywords": [
         "강남 룸빵",
@@ -223,14 +275,12 @@
     }
   },
   "en": {
-    "languageCode": "en",
     "languageName": "English",
     "meta": {
       "siteName": "Roombbang First",
       "defaultTitle": "Roombbang First",
       "indexTitle": "Roombbang 1st - Gangnam Karaoke Lounge & Hyperpublic Reservations",
       "description": "Compare Gangnam, Nonhyeon, and Yeoksam karaoke lounges, hyperpublic venues, shirt rooms, pricing, location details, and concierge reservation benefits.",
-      "shopTitleSuffix": " – Roombbang First",
       "shopTitleTemplate": "{{shopName}} - {{district}} {{category}} Pricing & Reservations | Roombbang 1st",
       "shopDescriptionTemplate": "Check {{region}} {{shopName}} {{category}} pricing, location, hours, and concierge reservation details on Roombbang 1st."
     },
@@ -243,7 +293,7 @@
       }
     },
     "quickRegions": {
-      "label": "Quick area selection"
+      "nationwide": "Nationwide"
     },
     "hero": {
       "filters": {
@@ -275,128 +325,78 @@
         "title": "Manager contact",
         "name": "Manager",
         "phone": "Phone",
-        "kakao": "KakaoTalk",
-        "call": "Call now"
+        "kakao": "KakaoTalk"
       },
       "viewDetails": "View details",
-      "galleryAltFallback": "ambience",
       "map": {
         "title": "Location guidance",
-        "subtitle": "Business name · Address · Hours",
         "loading": "Loading map...",
-        "error": "We couldn’t load the map. Please double-check the address information.",
-        "authError": "Naver Maps Open API authentication is incomplete. Subscribe to the Maps API and set the key in the Naver Cloud console.",
-        "ariaLabel": "Map showing location of {{shopName}}",
-        "kakaoTitle": "KakaoMap location guide",
-        "kakaoSearch": "View on KakaoMap",
-        "kakaoDirections": "Directions"
+        "ariaLabel": "Map showing location of {{shopName}}"
       },
       "pricing": {
         "title": "Pricing guide",
         "base": "Base rate",
         "tc": "TC",
         "rt": "RT",
-        "wt": "WT"
+        "wt": "WT",
+        "inquiry": "Please contact us for pricing.",
+        "notes": {
+          "fixed": {
+            "label": "Fixed price",
+            "text": "This venue charges fixed prices."
+          },
+          "membership": {
+            "label": "Membership inquiry",
+            "text": "This venue is membership-based. Please contact us for details."
+          },
+          "inquiry": {
+            "label": "Inquiry",
+            "text": "Please contact us for pricing details."
+          }
+        },
+        "firstBottle": "first bottle",
+        "extraBottle": "additional bottle",
+        "firstBottleBasis": "Totals per group are based on the first bottle.",
+        "rotation": {
+          "label": "Ask about rotation",
+          "text": "TC depends on the rotation. Please contact us."
+        }
       },
       "entries": {
         "title": "Attendance status",
         "workerListTitle": "Attendance list",
         "summaryLabel": "Total on duty",
         "summaryUnit": "people",
-        "empty": "No attendance information has been registered.",
         "topListTitle": "Top 5 recommended hosts",
-        "topListEmpty": "No recommendation data is available.",
         "topListScoreLabel": "Total",
-        "loading": "Loading attendance information...",
-        "error": "We couldn't load the attendance board. Please try again."
+        "morePrefix": "+",
+        "moreSuffix": " more",
+        "chatLink": "Join the Gangnam Night open chat on KakaoTalk"
       },
       "pricingHighlight": {
         "badge": "Venue info",
         "region": "Area",
         "category": "Category",
-        "brand": "Brand",
-        "perPersonContext": "Per-person basis"
+        "brand": "Brand"
       },
-      "pricingTable": [
-        {
-          "label": "Before 9 PM",
-          "charges": {
-            "base": 9,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1 guest"
-            },
-            {
-              "count": 2,
-              "label": "2 guests"
-            },
-            {
-              "count": 3,
-              "label": "3 guests"
-            },
-            {
-              "count": 4,
-              "label": "4 guests"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "en-US",
-            "useGrouping": true
-          },
-          "metaLabels": {
-            "base": "Base rate",
-            "tc": "TC",
-            "rt": "RT"
-          }
-        },
-        {
-          "label": "After 9 PM",
-          "charges": {
-            "base": 13,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1 guest"
-            },
-            {
-              "count": 2,
-              "label": "2 guests"
-            },
-            {
-              "count": 3,
-              "label": "3 guests"
-            },
-            {
-              "count": 4,
-              "label": "4 guests"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "en-US",
-            "useGrouping": true
-          },
-          "metaLabels": {
-            "base": "Base rate",
-            "tc": "TC",
-            "rt": "RT"
-          }
-        }
-      ],
       "gallery": {
         "prev": "Previous image",
         "next": "Next image",
         "dotLabel": "View image {{index}}"
+      },
+      "roadAddress": "Road address",
+      "closedDays": "Closed",
+      "roomCount": "Rooms",
+      "oldNames": "Former names",
+      "officialHomepage": "Official website",
+      "status": {
+        "open": "Open now",
+        "closed": "Closed"
+      },
+      "mapView": {
+        "list": "List",
+        "map": "Map",
+        "error": "We couldn’t load the map. Please try again later."
       }
     },
     "notFound": {
@@ -464,14 +464,12 @@
     }
   },
   "zh": {
-    "languageCode": "zh",
     "languageName": "中文",
     "meta": {
       "siteName": "房房一番地",
       "defaultTitle": "房房一番地",
       "indexTitle": "룸빵1번지 - 江南卡拉OK会所与超級公關预约",
       "description": "比较江南、论岘、驿三核心会所、超級公關、襯衫房与卡拉OK信息，查看价格、位置和预约礼宾优惠。",
-      "shopTitleSuffix": " – 房房一番地",
       "shopTitleTemplate": "{{shopName}} - {{district}} {{category}} 价格预约 | 룸빵1번지",
       "shopDescriptionTemplate": "在룸빵1번지查看{{region}}{{shopName}}{{category}}的价格、位置、营业时间与预约礼宾信息。"
     },
@@ -484,7 +482,7 @@
       }
     },
     "quickRegions": {
-      "label": "快速選擇地區"
+      "nationwide": "全國"
     },
     "hero": {
       "filters": {
@@ -516,118 +514,78 @@
         "title": "負責人資訊",
         "name": "負責人",
         "phone": "電話",
-        "kakao": "KakaoTalk",
-        "call": "立即撥打"
+        "kakao": "KakaoTalk"
       },
       "viewDetails": "查看詳情",
-      "galleryAltFallback": "氛圍",
       "map": {
         "title": "位置指南",
-        "subtitle": "商號 · 地址 · 營業時間",
         "loading": "正在載入地圖...",
-        "error": "無法載入地圖。請再次確認地址資訊。",
-        "authError": "Naver 地圖 Open API 驗證尚未完成。請在 Naver Cloud 控制台訂閱地圖 API 並設定認證金鑰。",
-        "ariaLabel": "{{shopName}} 的位置地圖",
-        "kakaoTitle": "KakaoMap 位置指南",
-        "kakaoSearch": "在 KakaoMap 查看",
-        "kakaoDirections": "路线"
+        "ariaLabel": "{{shopName}} 的位置地圖"
       },
       "pricing": {
         "title": "費用指南",
         "base": "包廂費",
         "tc": "TC",
         "rt": "RT",
-        "wt": "WT"
+        "wt": "WT",
+        "inquiry": "價格請洽詢。",
+        "notes": {
+          "fixed": {
+            "label": "固定價格",
+            "text": "本店採固定價格制。"
+          },
+          "membership": {
+            "label": "會員制，請洽詢",
+            "text": "本店採會員制，詳情請洽詢。"
+          },
+          "inquiry": {
+            "label": "請洽詢",
+            "text": "詳細價格請洽詢。"
+          }
+        },
+        "firstBottle": "首瓶",
+        "extraBottle": "加點酒瓶",
+        "firstBottleBasis": "各人數金額以首瓶計算。",
+        "rotation": {
+          "label": "輪檯費用請洽詢",
+          "text": "TC 依輪檯方式而異，請洽詢。"
+        }
       },
       "entries": {
         "title": "出勤狀態",
         "workerListTitle": "出勤名單",
         "summaryLabel": "總出勤人數",
         "summaryUnit": "人",
-        "empty": "尚未登錄出勤資訊。",
         "topListTitle": "推薦小姐 TOP 5",
-        "topListEmpty": "尚無推薦資料。",
         "topListScoreLabel": "總分",
-        "loading": "正在載入出勤資訊...",
-        "error": "無法取得出勤資訊，請稍後再試。"
+        "morePrefix": "另有",
+        "moreSuffix": " 人，查看更多",
+        "chatLink": "加入江南之夜 KakaoTalk 公開聊天室"
       },
       "pricingHighlight": {
         "badge": "店家資訊",
         "region": "地區",
         "category": "類型",
-        "brand": "商號",
-        "perPersonContext": "每人基準"
+        "brand": "商號"
       },
-      "pricingTable": [
-        {
-          "label": "晚9點前",
-          "charges": {
-            "base": 9,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1人"
-            },
-            {
-              "count": 2,
-              "label": "2人"
-            },
-            {
-              "count": 3,
-              "label": "3人"
-            },
-            {
-              "count": 4,
-              "label": "4人"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "zh-CN",
-            "useGrouping": true
-          }
-        },
-        {
-          "label": "晚9點後",
-          "charges": {
-            "base": 13,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1人"
-            },
-            {
-              "count": 2,
-              "label": "2人"
-            },
-            {
-              "count": 3,
-              "label": "3人"
-            },
-            {
-              "count": 4,
-              "label": "4人"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "zh-CN",
-            "useGrouping": true
-          }
-        }
-      ],
       "gallery": {
         "prev": "上一張圖片",
         "next": "下一張圖片",
         "dotLabel": "檢視第 {{index}} 張圖片"
+      },
+      "roadAddress": "道路名地址",
+      "closedDays": "固定休息日",
+      "roomCount": "包廂數",
+      "oldNames": "曾用名",
+      "officialHomepage": "官方網站",
+      "status": {
+        "open": "營業中",
+        "closed": "已打烊"
+      },
+      "mapView": {
+        "list": "列表",
+        "map": "地圖",
+        "error": "無法載入地圖，請稍後再試。"
       }
     },
     "notFound": {
@@ -695,14 +653,12 @@
     }
   },
   "ja": {
-    "languageCode": "ja",
     "languageName": "日本語",
     "meta": {
       "siteName": "ルンパン一番地",
       "defaultTitle": "ルンパン一番地",
       "indexTitle": "룸빵1번지 - 江南カラオケラウンジ・ハイパーパブリック予約",
       "description": "江南、論峴、駅三エリアのカラオケラウンジ、ハイパーパブリック、シャツルーム情報を比較し、料金・場所・予約特典を確認できます。",
-      "shopTitleSuffix": " – ルンパン一番地",
       "shopTitleTemplate": "{{shopName}} - {{district}} {{category}} 料金・予約 | 룸빵1번지",
       "shopDescriptionTemplate": "룸빵1번지で{{region}}の{{shopName}} {{category}}の料金、場所、営業時間、予約相談情報を確認できます。"
     },
@@ -715,7 +671,7 @@
       }
     },
     "quickRegions": {
-      "label": "エリアをクイック選択"
+      "nationwide": "全国"
     },
     "hero": {
       "filters": {
@@ -747,118 +703,78 @@
         "title": "担当者情報",
         "name": "担当者",
         "phone": "電話番号",
-        "kakao": "カカオトーク",
-        "call": "電話する"
+        "kakao": "カカオトーク"
       },
       "viewDetails": "詳細を見る",
-      "galleryAltFallback": "雰囲気",
       "map": {
         "title": "位置案内",
-        "subtitle": "店舗名・住所・営業時間",
         "loading": "地図を読み込んでいます…",
-        "error": "地図を表示できませんでした。住所情報をご確認ください。",
-        "authError": "Naverマップ Open API の認証が完了していません。Naver Cloud コンソールでマップAPIの購読と認証キーを設定してください。",
-        "ariaLabel": "{{shopName}} の位置を示す地図",
-        "kakaoTitle": "KakaoMap 位置案内",
-        "kakaoSearch": "KakaoMapで見る",
-        "kakaoDirections": "ルート案内"
+        "ariaLabel": "{{shopName}} の位置を示す地図"
       },
       "pricing": {
         "title": "料金案内",
         "base": "基本料金",
         "tc": "TC",
         "rt": "RT",
-        "wt": "WT"
+        "wt": "WT",
+        "inquiry": "料金はお問い合わせください。",
+        "notes": {
+          "fixed": {
+            "label": "定額制",
+            "text": "決まった料金で営業している定額制のお店です。"
+          },
+          "membership": {
+            "label": "メンバーシップ要問合せ",
+            "text": "会員制のお店です。ご利用についてはお問い合わせください。"
+          },
+          "inquiry": {
+            "label": "要問合せ",
+            "text": "詳しい料金はお問い合わせください。"
+          }
+        },
+        "firstBottle": "1本目",
+        "extraBottle": "2本目以降",
+        "firstBottleBasis": "人数別の金額は1本目を基準にしています。",
+        "rotation": {
+          "label": "ローテーション要問合せ",
+          "text": "TCはローテーションによって異なります。お問い合わせください。"
+        }
       },
       "entries": {
         "title": "出勤状況",
         "workerListTitle": "出勤リスト",
         "summaryLabel": "総出勤人数",
         "summaryUnit": "名",
-        "empty": "登録された出勤情報はありません。",
         "topListTitle": "おすすめキャスト TOP 5",
-        "topListEmpty": "おすすめデータはありません。",
         "topListScoreLabel": "合計",
-        "loading": "出勤情報を読み込み中です…",
-        "error": "出勤情報を取得できませんでした。時間をおいて再度お試しください。"
+        "morePrefix": "他",
+        "moreSuffix": "名をもっと見る",
+        "chatLink": "江南の夜 KakaoTalk オープンチャットに参加"
       },
       "pricingHighlight": {
         "badge": "店舗情報",
         "region": "エリア",
         "category": "業種",
-        "brand": "店舗名",
-        "perPersonContext": "基準"
+        "brand": "店舗名"
       },
-      "pricingTable": [
-        {
-          "label": "21時前",
-          "charges": {
-            "base": 9,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1名"
-            },
-            {
-              "count": 2,
-              "label": "2名"
-            },
-            {
-              "count": 3,
-              "label": "3名"
-            },
-            {
-              "count": 4,
-              "label": "4名"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "ja-JP",
-            "useGrouping": true
-          }
-        },
-        {
-          "label": "21時以降",
-          "charges": {
-            "base": 13,
-            "tc": 12,
-            "rt": 5
-          },
-          "guests": [
-            {
-              "count": 1,
-              "label": "1名"
-            },
-            {
-              "count": 2,
-              "label": "2名"
-            },
-            {
-              "count": 3,
-              "label": "3名"
-            },
-            {
-              "count": 4,
-              "label": "4名"
-            }
-          ],
-          "amount": {
-            "multiplier": 10000,
-            "suffix": "₩",
-            "locale": "ja-JP",
-            "useGrouping": true
-          }
-        }
-      ],
       "gallery": {
         "prev": "前の画像",
         "next": "次の画像",
         "dotLabel": "{{index}}枚目の画像を見る"
+      },
+      "roadAddress": "道路名住所",
+      "closedDays": "定休日",
+      "roomCount": "ルーム数",
+      "oldNames": "旧店名",
+      "officialHomepage": "公式サイト",
+      "status": {
+        "open": "営業中",
+        "closed": "営業終了"
+      },
+      "mapView": {
+        "list": "リスト",
+        "map": "地図",
+        "error": "地図を読み込めませんでした。後でもう一度お試しください。"
       }
     },
     "notFound": {

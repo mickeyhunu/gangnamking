@@ -3,15 +3,14 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const languageMiddleware = require('./middleware/language');
-const requestLoggingMiddleware = require('./middleware/requestLogger');
 const cloudflareBotGuard = require('./middleware/cloudflareBotGuard');
 const shopRoutes = require('./routes/index');
 const entryRoutes = require('./routes/entry');
 const protectedEntryRoutes = require('./routes/protectedEntries');
+const adminRoutes = require('./routes/admin');
 const { initializeDataStore } = require('./services/dataStore');
 const { renderSitemap } = require('./controllers/shopController');
-
-initializeDataStore();
+const { sendStoreImage } = require('./controllers/storeImageController');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,25 +20,11 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.get('/sitemap.xml', renderSitemap);
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/shop-images/:storeNo/:fileName', sendStoreImage);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use((req, _res, next) => {
-  const rawCookieHeader = req.headers.cookie || '';
-  const cookies = {};
-
-  rawCookieHeader.split(';').forEach((segment) => {
-    const [name, ...rest] = segment.trim().split('=');
-    if (!name) {
-      return;
-    }
-    cookies[name] = rest.join('=').trim();
-  });
-
-  req.cookies = cookies;
-  next();
-});
-app.use(requestLoggingMiddleware);
 app.use(cloudflareBotGuard);
+app.use('/admin', adminRoutes);
 app.use(languageMiddleware);
 app.use('/shops', protectedEntryRoutes);
 app.use('/entry', entryRoutes);
@@ -65,6 +50,8 @@ app.use((err, req, res, next) => {
   res.status(500).send('Internal Server Error');
 });
 
-app.listen(PORT, () => {
-  console.log(`✅ Server is running on port ${PORT}`);
+initializeDataStore().then(() => {
+  app.listen(PORT, () => {
+    console.log(`✅ Server is running on port ${PORT}`);
+  });
 });

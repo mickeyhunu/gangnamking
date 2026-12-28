@@ -96,23 +96,6 @@
       <script type="application/ld+json"><%- JSON.stringify(resolvedJsonLd) %></script>
     <% } %>
     <link rel="stylesheet" href="/styles/main.css" />
-    <% const rawExtraStyles =
-      Object.prototype.hasOwnProperty.call(viewLocals, 'extraStyles')
-        ? viewLocals.extraStyles
-        : [];
-    %>
-    <% const resolvedExtraStyles =
-      typeof rawExtraStyles === 'string'
-        ? [rawExtraStyles]
-        : (Array.isArray(rawExtraStyles) ? rawExtraStyles.filter(function (href) {
-            return typeof href === 'string' && href.trim();
-          }) : []);
-    %>
-    <% if (resolvedExtraStyles.length) { %>
-      <% resolvedExtraStyles.forEach(function (href) { %>
-        <link rel="stylesheet" href="<%= href %>" />
-      <% }) %>
-    <% } %>
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
     <link
       rel="stylesheet"
@@ -158,12 +141,12 @@
       />
     </audio>
     <% const currentLanguageOption = resolvedLanguageOptions.find(function(option) { return option.isCurrent; }) || resolvedLanguageOptions[0]; %>
-    <% const languageSelectId = 'language-select'; %>
     <% const resolvedAreaFilterConfig = (typeof viewLocals.areaFilterConfig === 'object' && viewLocals.areaFilterConfig !== null)
       ? viewLocals.areaFilterConfig
       : {};
     %>
     <% const cityFilterOptions = Array.isArray(resolvedAreaFilterConfig.cities) ? resolvedAreaFilterConfig.cities : []; %>
+    <% const categoryFilterOptions = Array.isArray(viewLocals.categoryFilterOptions) ? viewLocals.categoryFilterOptions : []; %>
     <% const subheaderNavLabel = (t && t.header && t.header.sectionNavLabel) || '상세 정보 바로가기'; %>
     <% const bgmToggleLabels = (t && t.header && t.header.bgmToggle) || {}; %>
     <% const bgmToggleAriaLabel = bgmToggleLabels.ariaLabel || 'Toggle background music'; %>
@@ -174,7 +157,7 @@
         <a class="branding" href="/">
           <img
             class="branding__logo"
-            src="/images/logo-roompang.png"
+            src="/images/logo-roompang.webp"
             alt="<%= (t.meta && t.meta.siteName) || '룸빵1번지' %>"
           />
           <span class="branding__text">룸빵1번지</span>
@@ -183,15 +166,15 @@
     </header>
     <% if (cityFilterOptions.length || currentLanguageOption || resolvedSubheaderNavItems.length) { %>
       <div class="site-subheader">
-        <div class="container site-subheader__container">
+        <div class="container site-subheader__container<%= cityFilterOptions.length ? ' site-subheader__container--filters' : '' %>">
           <div class="site-subheader__top-row">
             <% if (cityFilterOptions.length) { %>
               <div class="site-subheader__filters">
                 <nav
                   class="area-filter area-filter--cities"
                   data-area-filter
-                  data-all-label="<%= resolvedAreaFilterConfig.allLabel || '전체' %>"
                 >
+                  <button type="button" class="area-filter__button is-active" data-city-option=""><%= resolvedAreaFilterConfig.nationwideLabel || '전국' %></button>
                   <% cityFilterOptions.forEach(function(option) { %>
                     <button
                       type="button"
@@ -202,6 +185,7 @@
                     </button>
                   <% }) %>
                 </nav>
+                <div class="area-filter area-filter--districts" data-city-district-bar hidden></div>
               </div>
             <% } %>
             <% if (resolvedSubheaderNavItems.length) { %>
@@ -225,93 +209,24 @@
                 </ul>
               </nav>
             <% } %>
-          </div>
-          <% if (cityFilterOptions.length) { %>
-            <div class="area-filter area-filter--districts" data-city-district-bar hidden></div>
-          <% } %>
-        </div>
-      </div>
-    <% } %>
-    <% if (cityFilterOptions.length) { %>
-      <div class="area-menu" id="area-menu" data-area-menu hidden>
-        <div class="area-menu__overlay" data-area-menu-close></div>
-        <div class="area-menu__panel" role="dialog" aria-modal="true" aria-labelledby="area-menu-title">
-          <header class="area-menu__header">
-            <h2 class="area-menu__title" id="area-menu-title"><%= resolvedAreaFilterConfig.label || '지역 선택' %></h2>
-            <button type="button" class="area-menu__close" data-area-menu-close aria-label="닫기">×</button>
-          </header>
-          <div class="area-menu__body">
-            <div class="area-menu__groups" role="tablist">
-              <button
-                type="button"
-                class="area-menu__group-button is-active"
-                data-area-group="all"
-                data-area-group-label="<%= resolvedAreaFilterConfig.allLabel || '전체' %>"
-              >
-                <%= resolvedAreaFilterConfig.allLabel || '전체' %>
-              </button>
-              <% cityFilterOptions.forEach(function(option) { %>
-                <button
-                  type="button"
-                  class="area-menu__group-button"
-                  data-area-group="<%= option.value %>"
-                  data-area-group-label="<%= option.label %>"
-                >
-                  <%= option.label %>
-                </button>
-              <% }) %>
-            </div>
-            <div class="area-menu__lists">
-              <div
-                class="area-menu__list is-active"
-                data-area-group-panel="all"
-                data-area-group-label="<%= resolvedAreaFilterConfig.allLabel || '전체' %>"
-              >
-                <button
-                  type="button"
-                  class="area-menu__action"
-                  data-area-menu-action
-                  data-region="all"
-                  data-district="all"
-                >
-                  <%= resolvedAreaFilterConfig.allLabel || '전체' %>
-                </button>
+            <% if (viewLocals.showViewToggle) { %>
+              <% const viewText = (t && t.shop && t.shop.mapView) || {}; %>
+              <% const listLabel = viewText.list || '목록'; %>
+              <% const mapLabel = viewText.map || '지도'; %>
+              <div class="view-toggle" role="group">
+                <button type="button" class="view-toggle__button" data-view-option="list" aria-pressed="true" aria-label="<%= listLabel %>" title="<%= listLabel %>">📋</button>
+                <button type="button" class="view-toggle__button" data-view-option="map" aria-pressed="false" aria-label="<%= mapLabel %>" title="<%= mapLabel %>">🗺️</button>
               </div>
-              <% cityFilterOptions.forEach(function(option) { %>
-                <div
-                  class="area-menu__list"
-                  data-area-group-panel="<%= option.value %>"
-                  data-area-group-label="<%= option.label %>"
-                  hidden
-                >
-                  <button
-                    type="button"
-                    class="area-menu__action"
-                    data-area-menu-action
-                    data-region="<%= option.value %>"
-                    data-district="all"
-                  >
-                    <%= resolvedAreaFilterConfig.allLabel || '전체' %>
-                  </button>
-                  <% if (Array.isArray(option.districts) && option.districts.length) { %>
-                    <% option.districts.forEach(function(district) { %>
-                      <button
-                        type="button"
-                        class="area-menu__action"
-                        data-area-menu-action
-                        data-region="<%= option.value %>"
-                        data-district="<%= district %>"
-                      >
-                        <%= district %>
-                      </button>
-                    <% }) %>
-                  <% } else { %>
-                    <p class="area-menu__empty">등록된 구/군이 없습니다.</p>
-                  <% } %>
-                </div>
+            <% } %>
+          </div>
+          <% if (categoryFilterOptions.length) { %>
+            <div class="area-filter area-filter--categories" data-category-filter>
+              <button type="button" class="area-filter__button area-filter__button--district is-active" data-category-option="all" aria-pressed="true"><%= resolvedAreaFilterConfig.allLabel || '전체' %></button>
+              <% categoryFilterOptions.forEach(function(category) { %>
+                <button type="button" class="area-filter__button area-filter__button--district" data-category-option="<%= category %>" aria-pressed="false"><%= category %></button>
               <% }) %>
             </div>
-          </div>
+          <% } %>
         </div>
       </div>
     <% } %>

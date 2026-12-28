@@ -1,49 +1,7 @@
 <%
-  const fallbackAltSuffix = (t.shop && t.shop.galleryAltFallback) || '분위기';
-  const fallbackAltText = shop.imageAlt || `${shop.name} ${fallbackAltSuffix}`;
   const resolvedLang = typeof lang === 'string' && lang ? lang : 'ko';
-  function normalizeImageEntry(image) {
-    if (!image) {
-      return null;
-    }
-
-    if (typeof image === 'string') {
-      return { src: image, alt: fallbackAltText };
-    }
-
-    if (typeof image === 'object' && image.src) {
-      return {
-        src: image.src,
-        alt: image.alt || fallbackAltText,
-      };
-    }
-
-    return null;
-  }
-
-  const primaryImageEntry = normalizeImageEntry(shop.image);
-  const rawGalleryEntries = Array.isArray(shop.gallery) ? shop.gallery : [];
-  const normalizedGalleryEntries = rawGalleryEntries
-    .map(normalizeImageEntry)
-    .filter(function (entry) {
-      return entry && entry.src;
-    });
-
-  const highlightGallery = [];
-
-  if (primaryImageEntry) {
-    highlightGallery.push(primaryImageEntry);
-  }
-
-  normalizedGalleryEntries.forEach(function (entry) {
-    if (!highlightGallery.some(function (existing) { return existing.src === entry.src; })) {
-      highlightGallery.push(entry);
-    }
-  });
-
-  const primaryImage = highlightGallery.length ? highlightGallery[0] : null;
+  const primaryImage = shop.gallery[0] || null;
   const mapText = (t.shop && t.shop.map) || {};
-  const extraMapStyles = [];
   const pricingHighlight = (t.shop && t.shop.pricingHighlight) || {};
   const managerText = (t.shop && t.shop.manager) || {};
   const managerTitleText = managerText.title || '담당자 정보';
@@ -60,53 +18,13 @@
   const hasManagerInfo = Boolean(managerName || managerPhone || managerKakao);
   const entriesText = (t.shop && t.shop.entries) || {};
   const entriesTitleText = entriesText.title || '출근부 현황';
-  const entriesEmptyText = entriesText.empty || '등록된 출근부 정보가 없습니다.';
   const entriesWorkerListTitle = entriesText.workerListTitle || '출근부 목록';
   const entriesSummaryLabel = entriesText.summaryLabel || '총 출근인원';
   const entriesSummaryUnit = entriesText.summaryUnit || '명';
   const entriesTopListTitle = entriesText.topListTitle || '오늘의 인기 멤버 TOP 5';
-  const entriesTopListEmptyText = entriesText.topListEmpty || '멤버 데이터가 없습니다.';
   const entriesTopListScoreLabel = entriesText.topListScoreLabel || '합계';
-  const entriesErrorText = entriesText.error || '출근부 정보를 가져오지 못했습니다.';
-  const entryOverview = entrySummary && typeof entrySummary === 'object' ? entrySummary : {};
-  // 출근부 현황 섹션은 요청에 따라 화면에서 숨김 처리합니다.
-  const showEntrySection = true;
-  //const showEntrySection = Boolean(entryOverview.enabled);
-  const entrySnapshot = showEntrySection ? entryOverview : null;
-  const entryWorkerDisplayLimit = 15;
-  const entryWorkerRowSize = 5;
-  const entrySnapshotWorkerNames = entrySnapshot && Array.isArray(entrySnapshot.workerRows)
-    ? entrySnapshot.workerRows
-        .flatMap(function(row) { return Array.isArray(row) ? row : []; })
-        .map(function(name) { return typeof name === 'string' ? name.trim() : ''; })
-        .filter(Boolean)
-    : [];
-  const entryVisibleWorkerNames = entrySnapshotWorkerNames.slice(0, entryWorkerDisplayLimit);
-  const entrySnapshotWorkers = [];
-  for (let index = 0; index < entryVisibleWorkerNames.length; index += entryWorkerRowSize) {
-    entrySnapshotWorkers.push(entryVisibleWorkerNames.slice(index, index + entryWorkerRowSize));
-  }
-  const entryExtraHiddenWorkerCount = Math.max(
-    0,
-    entrySnapshotWorkerNames.length - entryVisibleWorkerNames.length
-  );
-  const entryHiddenWorkerCount = entrySnapshot
-    ? Math.max(Number(entrySnapshot.hiddenWorkerCount) || 0, entryExtraHiddenWorkerCount)
-    : 0;
-  const entryMoreLink = entrySnapshot && typeof entrySnapshot.moreLink === 'string' && entrySnapshot.moreLink.trim()
-    ? entrySnapshot.moreLink.trim()
-    : 'https://nightmens.com/play/live';
-  const entrySnapshotTop = entrySnapshot && Array.isArray(entrySnapshot.topEntries)
-    ? entrySnapshot.topEntries
-    : [];
-  const entryHasPrefilledWorkers = entrySnapshotWorkers.length > 0;
-  const entryHasPrefilledTop = entrySnapshotTop.length > 0;
-  const workerEmptyMessage = entryHasPrefilledWorkers ? '' : entriesEmptyText;
-  const topEmptyMessage = entryHasPrefilledTop ? '' : entriesTopListEmptyText;
-  const entryLocale = resolvedLang;
-  const entryDataEndpoint = showEntrySection
-    ? `/shops/${encodeURIComponent(shop.id)}/entries.json`
-    : '';
+  // 출근부 데이터가 있는 가게만 출근부 현황을 보여줍니다.
+  const showEntrySection = entrySummary.hasWorkerRows;
   const overviewNavLabel = (t.shop && t.shop.nav && t.shop.nav.overview)
     || pricingHighlight.badge
     || '업소 정보';
@@ -149,7 +67,6 @@
   seoKeywords,
   subheaderNavItems,
   areaFilterConfig: null,
-  extraStyles: extraMapStyles,
   jsonLd
 }) %>
   <section class="section detail-section detail-hero">
@@ -159,11 +76,12 @@
           <div class="detail-hero__media">
             <div class="detail-gallery detail-gallery--static">
               <% if (primaryImage) { %>
+                <img class="detail-gallery__backdrop" src="<%= primaryImage.src %>" alt="" aria-hidden="true" />
                 <figure class="detail-gallery__slide detail-gallery__slide--static">
                   <img src="<%= primaryImage.src %>" alt="<%= primaryImage.alt %>" />
                 </figure>
               <% } else { %>
-                <div class="detail-gallery__placeholder" aria-hidden="true"></div>
+                <div class="detail-gallery__placeholder" aria-hidden="true"><%= shop.emoji || '' %></div>
               <% } %>
             </div>
           </div>
@@ -175,6 +93,12 @@
                 <dt><%= t.shop && t.shop.address ? t.shop.address : 'Address' %></dt>
                 <dd><%= shop.address %></dd>
               </div>
+              <% if (shop.roadAddress) { %>
+                <div>
+                  <dt><%= (t.shop && t.shop.roadAddress) || '도로명 주소' %></dt>
+                  <dd><%= shop.roadAddress %></dd>
+                </div>
+              <% } %>
               <% if (shop.officialHomepage) { %>
                 <div>
                   <dt><%= t.shop && t.shop.officialHomepage ? t.shop.officialHomepage : '공식 홈페이지' %></dt>
@@ -185,8 +109,26 @@
               <% } %>
               <div>
                 <dt><%= t.shop && t.shop.hours ? t.shop.hours : 'Hours' %></dt>
-                <dd><%= shop.hours %></dd>
+                <dd><%= shop.hours || '—' %></dd>
               </div>
+              <% if (shop.closedDays) { %>
+                <div>
+                  <dt><%= (t.shop && t.shop.closedDays) || '정기 휴무' %></dt>
+                  <dd><%= shop.closedDays %></dd>
+                </div>
+              <% } %>
+              <% if (shop.roomCount) { %>
+                <div>
+                  <dt><%= (t.shop && t.shop.roomCount) || '룸 수' %></dt>
+                  <dd><%= shop.roomCount %></dd>
+                </div>
+              <% } %>
+              <% if (Array.isArray(shop.oldNames) && shop.oldNames.length) { %>
+                <div>
+                  <dt><%= (t.shop && t.shop.oldNames) || '이전 상호' %></dt>
+                  <dd><%= shop.oldNames.join(', ') %></dd>
+                </div>
+              <% } %>
               <% if (hasManagerInfo) { %>
                 <div class="detail-hero__manager">
                   <dt><%= managerTitleText %></dt>
@@ -227,581 +169,124 @@
   </section>
 
   <%
-    const activeLang = resolvedLang;
-
-    const defaultPricingTableData = [
-      {
-        label: '오후 9시 이전',
-        charges: { base: 9, tc: 12, rt: 5 },
-        guests: [
-          { count: 1, label: '1인' },
-          { count: 2, label: '2인' },
-          { count: 3, label: '3인' },
-          { count: 4, label: '4인' },
-        ],
-        amount: { suffix: '만' },
-      },
-      {
-        label: '오후 9시 이후',
-        charges: { base: 13, tc: 12, rt: 5 },
-        guests: [
-          { count: 1, label: '1인' },
-          { count: 2, label: '2인' },
-          { count: 3, label: '3인' },
-          { count: 4, label: '4인' },
-        ],
-        amount: { suffix: '만' },
-      },
-    ];
-
     const pricingText = (t.shop && t.shop.pricing) || {};
-    const pricingSchedule = shop.pricingSchedule || null;
-    const scheduleTableBlocks = buildBlocksFromSchedule(pricingSchedule);
-    const scheduleDefaultBlockId = pricingSchedule && typeof pricingSchedule.defaultSegmentId === 'string'
-      ? pricingSchedule.defaultSegmentId
-      : null;
-    const translationPricingTable = Array.isArray(t.shop && t.shop.pricingTable)
-      ? t.shop.pricingTable
-      : null;
-    const rawPricingTableData = (
-      scheduleTableBlocks.length
-        ? scheduleTableBlocks
-        : (Array.isArray(shop.pricingTable) && shop.pricingTable.length
-          ? shop.pricingTable
-          : (translationPricingTable && translationPricingTable.length
-            ? translationPricingTable
-            : defaultPricingTableData))
+    const firstBottleLabel = pricingText.firstBottle || '첫병';
+    const extraBottleLabel = pricingText.extraBottle || '뒷병';
+    const rotationText = pricingText.rotation || { label: '로테이션 문의', text: '' };
+    const isKorean = resolvedLang === 'ko';
+    const amountFormat = new Intl.NumberFormat(
+      { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP' }[resolvedLang],
+      { maximumFractionDigits: 0, useGrouping: !isKorean }
     );
-    const computedPricingTable = buildPricingTable(rawPricingTableData);
-    const fallbackPricingTable = buildPricingTable(defaultPricingTableData);
-    const pricingTable = computedPricingTable.length ? computedPricingTable : fallbackPricingTable;
-    const primaryPricing = buildPrimaryPricing(pricingSchedule) || shop.pricing || {};
+    const baseLabel = pricingText.base || '주대';
+    const tcLabel = pricingText.tc || 'TC';
+    const rtLabel = pricingText.rt || 'RT';
+    const wtLabel = pricingText.wt || 'WT';
+    // 요금이 등록되지 않은 가게에 임의의 기본 요금을 보여주지 않습니다.
+    const pricingTable = shop.prices.map(buildPricingBlock);
+    const priceCards = buildPriceCards(shop.prices);
+    const hasPricing = pricingTable.length > 0;
+    const pricingInquiryText = pricingText.inquiry || '요금은 문의해 주세요.';
+    const priceNote = (shop.priceNote && (pricingText.notes || {})[shop.priceNote]) || null;
     const pricingHighlightSubtitle = [shop.region, shop.district, shop.category]
       .filter(Boolean)
       .join(' · ');
     const locationSummary = [shop.region, shop.district]
       .filter(Boolean)
       .join(' · ');
-    const highlightBlock = (scheduleDefaultBlockId
-      ? pricingTable.find(function (block) {
-          return block && block.id === scheduleDefaultBlockId && Array.isArray(block.prices) && block.prices.length;
-        })
-      : null)
-      || pricingTable.find(function (block) {
-        return Array.isArray(block.prices) && block.prices.length;
-      })
-      || null;
-    const highlightPrice = highlightBlock ? highlightBlock.prices[0] : null;
-    const perPersonNoteParts = [];
 
-    if (highlightPrice && highlightPrice.label) {
-      const perPersonContext = pricingHighlight.perPersonContext || '기준';
-      perPersonNoteParts.push(`${perPersonContext} ${highlightPrice.label}`);
+    /** 금액은 만원 단위입니다. 외국어로는 원 단위로 보여줍니다. */
+    function formatAmount(value) {
+      return isKorean
+        ? `${amountFormat.format(value)}만`
+        : `${amountFormat.format(value * 10000)}₩`;
     }
 
-    if (highlightBlock && highlightBlock.label) {
-      perPersonNoteParts.push(highlightBlock.label);
-    }
-
-    const perPersonNote = perPersonNoteParts.join(' · ');
-
-    function buildPricingTable(blocks) {
-      if (!Array.isArray(blocks)) {
-        return [];
-      }
-
-      return blocks
-        .map(function (block) {
-          if (!block || typeof block !== 'object') {
-            return null;
-          }
-
-          const charges = block.charges || {};
-          const baseCharge = toNumeric(charges.base);
-          const tcCharge = toNumeric(charges.tc);
-          const rtCharge = toNumeric(charges.rt);
-          const wtCharge = toNumeric(charges.wt);
-          const hasCharges = [baseCharge, tcCharge, rtCharge].every(function (value) {
-            return Number.isFinite(value);
-          });
-
-          const guestEntries = Array.isArray(block.guests) && block.guests.length
-            ? block.guests
-            : [1, 2, 3, 4];
-
-          let computedPrices = [];
-
-          if (hasCharges) {
-            computedPrices = guestEntries.reduce(function (acc, guestEntry) {
-              const normalized = normalizeGuestEntry(guestEntry);
-
-              if (!normalized) {
-                return acc;
-              }
-
-              const normalizedWtCharge = Number.isFinite(wtCharge) ? wtCharge : 0;
-              const totalCharge = baseCharge + rtCharge + normalizedWtCharge + (tcCharge * normalized.count);
-
-              acc.push({
-                label: normalized.label,
-                amount: formatAmount(totalCharge, block),
-              });
-
-              return acc;
-            }, []);
-          }
-
-          if (!computedPrices.length && Array.isArray(block.prices) && block.prices.length) {
-            computedPrices = block.prices
-              .filter(function (item) {
-                return item && typeof item === 'object';
-              })
-              .map(function (item) {
-                return {
-                  label: item.label || '',
-                  amount: item.amount || '',
-                };
-              });
-          }
-
-          const meta = block.meta || (hasCharges
-            ? formatMeta(baseCharge, tcCharge, rtCharge, wtCharge, block)
-            : null);
-
-          return {
-            ...block,
-            prices: computedPrices,
-            meta,
-          };
-        })
-        .filter(Boolean);
-    }
-
-    function buildBlocksFromSchedule(schedule) {
-      if (!schedule || typeof schedule !== 'object') {
-        return [];
-      }
-
-      const segments = Array.isArray(schedule.segments) ? schedule.segments : [];
-
-      if (!segments.length) {
-        return [];
-      }
-
-      const scheduleTc = toNumeric(schedule.tc);
-      const scheduleRt = toNumeric(schedule.rt);
-      const scheduleWt = toNumeric(schedule.wt);
-      const baseGuests = Array.isArray(schedule.guestCounts) && schedule.guestCounts.length
-        ? schedule.guestCounts
-        : [1, 2, 3, 4];
-      const amountConfig = resolveScheduleAmountConfig(schedule);
-      const scheduleMetaLabels = schedule.metaLabels || null;
-
-      return segments.reduce(function (acc, segment) {
-        if (!segment || typeof segment !== 'object') {
-          return acc;
-        }
-
-        const baseCharge = toNumeric(segment.base);
-        const tcCharge = getSegmentCharge(segment.tc, scheduleTc);
-        const rtCharge = getSegmentCharge(segment.rt, scheduleRt);
-        const wtCharge = getSegmentCharge(segment.wt, scheduleWt);
-
-        if (![baseCharge, tcCharge, rtCharge].every(function (value) { return Number.isFinite(value); })) {
-          return acc;
-        }
-
-        const segmentGuests = Array.isArray(segment.guests) && segment.guests.length
-          ? segment.guests
-          : baseGuests;
-        const mergedAmount = segment.amount
-          ? { ...amountConfig, ...segment.amount }
-          : amountConfig;
-        const metaLabels = segment.metaLabels || scheduleMetaLabels;
-
-        acc.push({
-          id: typeof segment.id === 'string' ? segment.id : null,
-          label: segment.label || '',
-          charges: {
-            base: baseCharge,
-            tc: tcCharge,
-            rt: rtCharge,
-            wt: Number.isFinite(wtCharge) ? wtCharge : null,
-          },
-          guests: segmentGuests,
-          amount: mergedAmount,
-          metaLabels,
-        });
-
-        return acc;
-      }, []);
-    }
-
-    function buildPrimaryPricing(schedule) {
-      if (!schedule || typeof schedule !== 'object') {
-        return null;
-      }
-
-      const segments = Array.isArray(schedule.segments) ? schedule.segments : [];
-
-      if (!segments.length) {
-        return null;
-      }
-
-      const baseAmountConfig = resolveScheduleAmountConfig(schedule);
-      const defaultSegmentId = typeof schedule.defaultSegmentId === 'string'
-        ? schedule.defaultSegmentId
-        : null;
-      const targetSegment = (defaultSegmentId
-        ? segments.find(function (segment) { return segment && segment.id === defaultSegmentId; })
-        : null) || segments[0];
-
-      if (!targetSegment || typeof targetSegment !== 'object') {
-        return null;
-      }
-
-      const baseCharge = toNumeric(targetSegment.base);
-      const tcCharge = getSegmentCharge(targetSegment.tc, schedule.tc);
-      const rtCharge = getSegmentCharge(targetSegment.rt, schedule.rt);
-      const wtCharge = getSegmentCharge(targetSegment.wt, schedule.wt);
-
-      if (!Number.isFinite(baseCharge)) {
-        return null;
-      }
-
-      const mergedAmountConfig = targetSegment.amount
-        ? { ...baseAmountConfig, ...targetSegment.amount }
-        : baseAmountConfig;
-      const block = { amount: mergedAmountConfig };
-
-      const formatted = {
-        base: formatAmount(baseCharge, block),
-      };
-
-      const highlightSegments = segments
-        .slice()
-        .sort(function (a, b) {
-          const orderA = a && typeof a.highlightOrder === 'number' ? a.highlightOrder : Number.POSITIVE_INFINITY;
-          const orderB = b && typeof b.highlightOrder === 'number' ? b.highlightOrder : Number.POSITIVE_INFINITY;
-
-          if (orderA !== orderB) {
-            return orderA - orderB;
-          }
-
-          return 0;
-        })
-        .reduce(function (acc, segment) {
-          if (!segment || typeof segment !== 'object') {
-            return acc;
-          }
-
-          const segmentBaseCharge = toNumeric(segment.base);
-
-          if (!Number.isFinite(segmentBaseCharge)) {
-            return acc;
-          }
-
-          const segmentAmountConfig = segment.amount
-            ? { ...baseAmountConfig, ...segment.amount }
-            : baseAmountConfig;
-          const segmentBlock = { amount: segmentAmountConfig };
-
-          acc.push({
-            id: segment.id || null,
-            label: resolveSegmentHighlightLabel(segment),
-            value: formatAmount(segmentBaseCharge, segmentBlock),
-          });
-
-          return acc;
-        }, []);
-
-      if (highlightSegments.length) {
-        formatted.baseSegments = highlightSegments;
-      }
-
-      if (Number.isFinite(tcCharge)) {
-        formatted.tc = formatAmount(tcCharge, block);
-      }
-
-      if (Number.isFinite(rtCharge)) {
-        formatted.rt = formatAmount(rtCharge, block);
-      }
-
-      if (Number.isFinite(wtCharge)) {
-        formatted.wt = formatAmount(wtCharge, block);
-      }
-
-      return formatted;
-    }
-
-    function resolveSegmentHighlightLabel(segment) {
-      if (!segment || typeof segment !== 'object') {
-        return pricingText.base || '주대';
-      }
-
-      const highlightLabel = segment.highlightLabel;
-
-      if (typeof highlightLabel === 'string' && highlightLabel.trim()) {
-        return highlightLabel.trim();
-      }
-
-      if (highlightLabel && typeof highlightLabel === 'object') {
-        const localized = highlightLabel[activeLang];
-
-        if (typeof localized === 'string' && localized.trim()) {
-          return localized.trim();
-        }
-
-        if (typeof highlightLabel.ko === 'string' && highlightLabel.ko.trim()) {
-          return highlightLabel.ko.trim();
-        }
-
-        const fallbackLabel = Object.keys(highlightLabel).reduce(function (acc, key) {
-          if (acc) {
-            return acc;
-          }
-
-          const value = highlightLabel[key];
-
-          if (typeof value === 'string' && value.trim()) {
-            return value.trim();
-          }
-
-          return acc;
-        }, null);
-
-        if (fallbackLabel) {
-          return fallbackLabel;
-        }
-      }
-
-      if (typeof segment.label === 'string' && segment.label.trim()) {
-        return segment.label.trim();
-      }
-
-      return pricingText.base || '주대';
-    }
-
-    function resolveScheduleAmountConfig(schedule) {
-      const config = schedule && typeof schedule.amount === 'object'
-        ? { ...schedule.amount }
-        : {};
-
-      if (typeof schedule.unitSuffix === 'string'
-        && !Object.prototype.hasOwnProperty.call(config, 'suffix')) {
-        config.suffix = schedule.unitSuffix;
-      }
-
-      return config;
-    }
-
-    function getSegmentCharge(segmentValue, fallbackValue) {
-      const segmentNumeric = toNumeric(segmentValue);
-
-      if (Number.isFinite(segmentNumeric)) {
-        return segmentNumeric;
-      }
-
-      const fallbackNumeric = toNumeric(fallbackValue);
-
-      return Number.isFinite(fallbackNumeric) ? fallbackNumeric : NaN;
-    }
-
-    function normalizeGuestEntry(entry) {
-      if (typeof entry === 'number') {
-        if (!Number.isFinite(entry) || entry <= 0) {
-          return null;
-        }
-
-        return {
-          count: entry,
-          label: buildGuestLabel(entry),
-        };
-      }
-
-      if (!entry || typeof entry !== 'object') {
-        return null;
-      }
-
-      let count = entry.count;
-
-      if (typeof count === 'string' && count.trim()) {
-        count = parseInt(count, 10);
-      }
-
-      if (!Number.isFinite(count) || count <= 0) {
-        return null;
-      }
-
-      return {
-        count,
-        label: entry.label || buildGuestLabel(count),
-      };
+    function formatTc(price) {
+      return price.tc === null ? rotationText.label : formatAmount(price.tc);
     }
 
     function buildGuestLabel(count) {
-      if (activeLang === 'en') {
-        return count === 1 ? '1 guest' : `${count} guests`;
-      }
-
-      if (activeLang === 'zh') {
-        return `${count}人`;
-      }
-
-      if (activeLang === 'ja') {
-        return `${count}名`;
-      }
-
-      return `${count}인`;
+      return {
+        ko: `${count}인`,
+        en: count === 1 ? '1 guest' : `${count} guests`,
+        zh: `${count}人`,
+        ja: `${count}名`,
+      }[resolvedLang];
     }
 
-    function toNumeric(value) {
-      if (typeof value === 'number' && !Number.isNaN(value)) {
-        return value;
+    /** 요금표 한 칸: 시간대별 요금과 인원별 합계 */
+    function buildPricingBlock(price) {
+      const hasExtraBottle = price.extraBottle !== null;
+      const meta = hasExtraBottle
+        ? [
+            `${baseLabel} ${firstBottleLabel} ${formatAmount(price.base)}`,
+            `${extraBottleLabel} ${formatAmount(price.extraBottle)}`,
+          ]
+        : [`${baseLabel} ${formatAmount(price.base)}`];
+
+      meta.push(`${tcLabel} ${formatTc(price)}`);
+
+      if (price.rt !== null) {
+        meta.push(`${rtLabel} ${formatAmount(price.rt)}`);
       }
 
-      if (typeof value === 'string' && value.trim()) {
-        const parsed = parseFloat(value.replace(/[^0-9.-]/g, ''));
-        return Number.isNaN(parsed) ? NaN : parsed;
+      if (price.wt !== null) {
+        meta.push(`${wtLabel} ${formatAmount(price.wt)}`);
       }
 
-      return NaN;
+      if (price.tc === null) {
+        return { label: price.label, meta: meta.join(' · '), guests: [], note: rotationText.text };
+      }
+
+      return {
+        label: price.label,
+        meta: meta.join(' · '),
+        guests: [1, 2, 3, 4].map((count) => ({
+          label: buildGuestLabel(count),
+          amount: formatAmount(price.base + (price.rt || 0) + (price.wt || 0) + price.tc * count),
+        })),
+        note: hasExtraBottle ? pricingText.firstBottleBasis : '',
+      };
     }
 
-    function formatAmount(value, block) {
-      if (!Number.isFinite(value)) {
-        return '—';
+    /** 업소 정보에 보여주는 요금 카드. TC·RT·WT는 첫 시간대 기준입니다. */
+    function buildPriceCards(prices) {
+      if (!prices.length) {
+        return [];
       }
 
-      const amountConfig = block && block.amount ? block.amount : {};
-      const hasCustomFormat = typeof amountConfig.format === 'string'
-        && amountConfig.format.includes('{value}');
-      const explicitMultiplier = toNumeric(amountConfig.multiplier);
-      const decimalsRaw = typeof amountConfig.decimals === 'string'
-        ? parseInt(amountConfig.decimals, 10)
-        : amountConfig.decimals;
-      const decimals = Number.isFinite(decimalsRaw) ? decimalsRaw : 0;
-      const locale = typeof amountConfig.locale === 'string'
-        ? amountConfig.locale
-        : getLocaleForLang(activeLang);
-      const hasExplicitPrefix = Object.prototype.hasOwnProperty.call(amountConfig, 'prefix');
-      const hasExplicitSuffix = Object.prototype.hasOwnProperty.call(amountConfig, 'suffix');
-      const hasExplicitUseGrouping = Object.prototype.hasOwnProperty.call(amountConfig, 'useGrouping');
-      const isNonKorean = activeLang !== 'ko';
-      const manSuffixes = ['만', '萬韓元', '万ウォン'];
+      const cards = prices.flatMap((price) => {
+        // 시간대가 하나뿐이면 시간대 이름 없이 "주대"로 표시합니다.
+        const label = prices.length > 1 ? `${price.label} ${baseLabel}` : baseLabel;
 
-      let resolvedMultiplier = Number.isFinite(explicitMultiplier) ? explicitMultiplier : 1;
-      let resolvedPrefix = hasExplicitPrefix ? amountConfig.prefix : '';
-      let resolvedSuffix = hasExplicitSuffix ? amountConfig.suffix : getDefaultAmountSuffix(activeLang);
-      let resolvedUseGrouping = amountConfig.useGrouping === true;
+        return price.extraBottle === null
+          ? [{ label, value: formatAmount(price.base) }]
+          : [
+              { label: `${label} (${firstBottleLabel})`, value: formatAmount(price.base) },
+              { label: `${label} (${extraBottleLabel})`, value: formatAmount(price.extraBottle) },
+            ];
+      });
+      const [{ rt, wt }] = prices;
 
-      if (amountConfig.useGrouping === false) {
-        resolvedUseGrouping = false;
+      cards.push({ label: tcLabel, value: formatTc(prices[0]) });
+
+      if (rt !== null) {
+        cards.push({ label: rtLabel, value: formatAmount(rt) });
       }
 
-      const usesManSuffix = typeof resolvedSuffix === 'string' && manSuffixes.indexOf(resolvedSuffix) !== -1;
-
-      if (isNonKorean && !hasCustomFormat) {
-        if (!Number.isFinite(explicitMultiplier) || usesManSuffix) {
-          resolvedMultiplier = 10000;
-        }
-
-        if (!hasExplicitSuffix || usesManSuffix) {
-          resolvedSuffix = '₩';
-        }
-
-        if (!hasExplicitUseGrouping) {
-          resolvedUseGrouping = true;
-        }
-
-        if (!hasExplicitPrefix) {
-          resolvedPrefix = '';
-        }
+      if (wt !== null) {
+        cards.push({ label: wtLabel, value: formatAmount(wt) });
       }
 
-      const scaledValue = value * resolvedMultiplier;
-
-      let formattedNumber;
-
-      try {
-        formattedNumber = new Intl.NumberFormat(locale, {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-          useGrouping: resolvedUseGrouping,
-        }).format(scaledValue);
-      } catch (error) {
-        formattedNumber = scaledValue.toFixed(decimals);
-      }
-
-      if (hasCustomFormat) {
-        return amountConfig.format.replace('{value}', formattedNumber);
-      }
-
-      return `${resolvedPrefix}${formattedNumber}${resolvedSuffix}`;
-    }
-
-    function formatMeta(baseCharge, tcCharge, rtCharge, wtCharge, block) {
-      const metaLabels = block && block.metaLabels ? block.metaLabels : {};
-      const baseLabel = metaLabels.base || pricingText.base || '주대';
-      const tcLabel = metaLabels.tc || pricingText.tc || 'TC';
-      const rtLabel = metaLabels.rt || pricingText.rt || 'RT';
-      const wtLabel = metaLabels.wt || pricingText.wt || 'WT';
-      const amountBlock = block && typeof block === 'object'
-        ? block
-        : {};
-      const formattedBase = formatAmount(baseCharge, amountBlock);
-      const formattedTc = formatAmount(tcCharge, amountBlock);
-      const formattedRt = formatAmount(rtCharge, amountBlock);
-      const formattedWt = Number.isFinite(wtCharge)
-        ? formatAmount(wtCharge, amountBlock)
-        : null;
-
-      const metaParts = [
-        `${baseLabel} ${formattedBase}`,
-        `${tcLabel} ${formattedTc}`,
-        `${rtLabel} ${formattedRt}`,
-      ];
-
-      if (formattedWt) {
-        metaParts.push(`${wtLabel} ${formattedWt}`);
-      }
-
-      return metaParts.join(' · ');
-    }
-
-    function getLocaleForLang(language) {
-      switch (language) {
-        case 'en':
-          return 'en-US';
-        case 'zh':
-          return 'zh-CN';
-        case 'ja':
-          return 'ja-JP';
-        default:
-          return 'ko-KR';
-      }
-    }
-
-    function getDefaultAmountSuffix(language) {
-      switch (language) {
-        case 'en':
-          return 'K KRW';
-        case 'zh':
-          return '萬韓元';
-        case 'ja':
-          return '万ウォン';
-        default:
-          return '만';
-      }
+      return cards;
     }
   %>
 
   <section class="pricing-highlight" id="shop-overview">
     <div class="container">
       <div class="pricing-highlight__panel">
-        <% const filteredHighlightGallery = highlightGallery.filter(function (image) {
-          return !(image && typeof image.src === 'string' && image.src.includes('main.'));
-        }); %>
+        <% const subImages = shop.gallery.filter((image) => !image.src.includes('main.')); const filteredHighlightGallery = subImages.length ? subImages : shop.gallery; %>
         <% if (filteredHighlightGallery.length) { %>
           <div
             class="pricing-highlight__media"
@@ -809,9 +294,9 @@
             data-dot-label="<%= t.shop && t.shop.gallery ? t.shop.gallery.dotLabel : 'View image {{index}}' %>"
           >
             <div class="detail-gallery__track" data-slider-track>
-              <% filteredHighlightGallery.forEach(function (image) { %>
+              <% filteredHighlightGallery.forEach(function (image, index) { %>
                 <figure class="detail-gallery__slide pricing-highlight__media-slide">
-                  <img src="<%= image.src %>" alt="<%= image.alt || fallbackAltText %>" />
+                  <img src="<%= image.src %>" alt="<%= image.alt %>"<% if (index) { %> loading="lazy"<% } %> />
                 </figure>
               <% }) %>
             </div>
@@ -839,13 +324,6 @@
             <p class="pricing-highlight__subtitle"><%= pricingHighlightSubtitle %></p>
           <% } %>
         </div>
-        <% const resolvedPrimaryPricing = primaryPricing || {}; %>
-        <% const basePriceSegments = (Array.isArray(resolvedPrimaryPricing.baseSegments) && resolvedPrimaryPricing.baseSegments.length)
-          ? resolvedPrimaryPricing.baseSegments
-          : [{
-            label: pricingText.base || '주대',
-            value: resolvedPrimaryPricing.base || (shop.pricing && shop.pricing.base) || '—',
-          }]; %>
         <div class="pricing-highlight__content">
           <div class="pricing-highlight__info">
             <div class="pricing-highlight__meta-grid">
@@ -867,28 +345,23 @@
               </article>
             </div>
           </div>
+          <% if (priceNote && !hasPricing) { %>
           <div class="pricing-highlight__charges">
-            <% basePriceSegments.forEach(function (segment) { %>
+            <article class="pricing-highlight__price-card">
+              <span class="pricing-highlight__price-label"><%= pricingText.title || '요금' %></span>
+              <strong class="pricing-highlight__price-value"><%= priceNote.label %></strong>
+            </article>
+          </div>
+          <% } else if (hasPricing) { %>
+          <div class="pricing-highlight__charges">
+            <% priceCards.forEach(function (card) { %>
               <article class="pricing-highlight__price-card">
-                <span class="pricing-highlight__price-label"><%= segment && segment.label ? segment.label : (pricingText.base || '주대') %></span>
-                <strong class="pricing-highlight__price-value"><%= segment && segment.value ? segment.value : (resolvedPrimaryPricing.base || '—') %></strong>
+                <span class="pricing-highlight__price-label"><%= card.label %></span>
+                <strong class="pricing-highlight__price-value"><%= card.value %></strong>
               </article>
             <% }); %>
-            <article class="pricing-highlight__price-card">
-              <span class="pricing-highlight__price-label"><%= pricingText.tc || 'TC' %></span>
-              <strong class="pricing-highlight__price-value"><%= resolvedPrimaryPricing.tc || '—' %></strong>
-            </article>
-            <article class="pricing-highlight__price-card">
-              <span class="pricing-highlight__price-label"><%= pricingText.rt || 'RT' %></span>
-              <strong class="pricing-highlight__price-value"><%= resolvedPrimaryPricing.rt || '—' %></strong>
-            </article>
-            <% if (resolvedPrimaryPricing.wt) { %>
-              <article class="pricing-highlight__price-card">
-                <span class="pricing-highlight__price-label"><%= pricingText.wt || 'WT' %></span>
-                <strong class="pricing-highlight__price-value"><%= resolvedPrimaryPricing.wt %></strong>
-              </article>
-            <% } %>
           </div>
+          <% } %>
         </div>
       </div>
     </div>
@@ -899,22 +372,28 @@
       <div class="detail-card detail-card--full">
         <h2><%= t.shop && t.shop.pricing ? t.shop.pricing.title : 'Pricing' %></h2>
         <div class="rate-table">
+          <% if (priceNote || !hasPricing) { %>
+            <p><%= priceNote ? priceNote.text : pricingInquiryText %></p>
+          <% } %>
           <% pricingTable.forEach(function(block) { %>
             <div class="rate-table__block">
               <div class="rate-table__header">
                 <h3><%= block.label %></h3>
-                <% if (block.meta) { %>
-                  <span class="rate-table__meta"><%= block.meta %></span>
-                <% } %>
+                <span class="rate-table__meta"><%= block.meta %></span>
               </div>
-              <ul class="rate-table__list">
-                <% (block.prices || []).forEach(function(item) { %>
-                  <li>
-                    <span class="rate-table__person"><%= item.label %></span>
-                    <strong class="rate-table__amount"><%= item.amount %></strong>
-                  </li>
-                <% }) %>
-              </ul>
+              <% if (block.guests.length) { %>
+                <ul class="rate-table__list">
+                  <% block.guests.forEach(function(item) { %>
+                    <li>
+                      <span class="rate-table__person"><%= item.label %></span>
+                      <strong class="rate-table__amount"><%= item.amount %></strong>
+                    </li>
+                  <% }) %>
+                </ul>
+              <% } %>
+              <% if (block.note) { %>
+                <p class="rate-table__note"><%= block.note %></p>
+              <% } %>
             </div>
           <% }) %>
         </div>
@@ -922,127 +401,55 @@
     </div>
   </section>
 
-  <% if (showEntrySection && entryDataEndpoint) { %>
-    <% const entryPrefillData =
-      entryHasPrefilledWorkers || entryHasPrefilledTop
-        ? {
-            totalCount: entrySnapshot ? entrySnapshot.totalCount : null,
-            workerRows: entrySnapshotWorkers,
-            topEntries: entrySnapshotTop,
-            hiddenWorkerCount: entryHiddenWorkerCount,
-            moreLink: entryMoreLink,
-          }
-        : null; %>
-    <section
-      class="section detail-section store-entries"
-      id="shop-entries"
-      data-entry-endpoint="<%= entryDataEndpoint %>"
-      data-entry-error-text="<%= entriesErrorText %>"
-      data-entry-locale="<%= entryLocale %>"
-      data-entry-top-score-label="<%= entriesTopListScoreLabel %>"
-      data-entry-prefilled="<%= entryHasPrefilledWorkers || entryHasPrefilledTop ? 'true' : 'false' %>"
-      data-entry-visible-limit="<%= entryWorkerDisplayLimit %>"
-    >
+  <% if (showEntrySection) { %>
+    <section class="section detail-section store-entries" id="shop-entries">
       <div class="container detail-section__grid">
         <div class="detail-card detail-card--full">
           <div class="store-entry-header">
             <h2 class="store-entry-header__title"><%= entriesTitleText %></h2>
             <p class="store-entry-summary">
               <span class="store-entry-summary__label"><%= entriesSummaryLabel %></span>
-              <strong class="store-entry-summary__value" data-entry-total>
-                <%= entrySnapshot ? entrySnapshot.totalCount : '—' %>
-              </strong>
+              <strong class="store-entry-summary__value"><%= entrySummary.totalCount %></strong>
               <span class="store-entry-summary__unit"><%= entriesSummaryUnit %></span>
             </p>
           </div>
-          <% if (entryPrefillData) { %>
-            <script type="application/json" data-entry-prefill>
-              <%- JSON.stringify(entryPrefillData) %>
-            </script>
-          <% } %>
           <div class="store-entry-overview">
-            <div class="store-entry-workers" data-entry-workers>
+            <div class="store-entry-workers">
               <h3 class="store-entry-workers__title"><%= entriesWorkerListTitle %></h3>
-              <ul
-                class="store-entry-workers__list"
-                data-entry-worker-list
-                <%= entryHasPrefilledWorkers ? '' : 'hidden' %>
-              >
-                <% if (entryHasPrefilledWorkers) { %>
-                  <% entrySnapshotWorkers.forEach(function(row) { %>
-                    <% if (Array.isArray(row) && row.length) { %>
-                      <li class="store-entry-workers__item">
-                        <% row.forEach(function(name) { %>
-                          <% if (typeof name === 'string' && name.trim()) { %>
-                            <span class="store-entry-workers__name"><%= name %></span>
-                          <% } %>
-                        <% }) %>
-                      </li>
-                    <% } %>
-                  <% }) %>
-                <% } %>
+              <ul class="store-entry-workers__list">
+                <% entrySummary.workerRows.forEach(function(row) { %>
+                  <li class="store-entry-workers__item">
+                    <% row.forEach(function(name) { %>
+                      <span class="store-entry-workers__name"><%= name %></span>
+                    <% }) %>
+                  </li>
+                <% }) %>
               </ul>
-              <p
-                class="store-entries__empty"
-                data-entry-empty-message
-                data-entry-empty-default="<%= entriesEmptyText %>"
-                <%= entryHasPrefilledWorkers ? 'hidden' : '' %>
-              >
-                <%= workerEmptyMessage %>
-              </p>
-              <% if (entrySnapshot && entryHiddenWorkerCount > 0) { %>
+              <% if (entrySummary.hiddenWorkerCount > 0) { %>
                 <a
                   class="store-entry-workers__more"
-                  href="<%= entryMoreLink %>"
-                  data-entry-more-link
+                  href="<%= entrySummary.moreLink %>"
                   target="_blank"
                   rel="noopener"
                 >
-                  외 <span data-entry-more-count><%= entryHiddenWorkerCount %></span>명 더 보기
-                </a>
-              <% } else { %>
-                <a
-                  class="store-entry-workers__more"
-                  href="https://nightmens.com/play/live"
-                  data-entry-more-link
-                  target="_blank"
-                  rel="noopener"
-                  hidden
-                >
-                  외 <span data-entry-more-count>0</span>명 더 보기
+                  <%= entriesText.morePrefix || '외' %> <span><%= entrySummary.hiddenWorkerCount %></span><%= entriesText.moreSuffix || '명 더 보기' %>
                 </a>
               <% } %>
             </div>
-            <div class="store-entry-top" data-entry-top>
+            <div class="store-entry-top">
               <h3 class="store-entry-top__title"><%= entriesTopListTitle %></h3>
-              <ol
-                class="store-entry-top__list"
-                data-entry-top-list
-                <%= entryHasPrefilledTop ? '' : 'hidden' %>
-              >
-                <% if (entryHasPrefilledTop) { %>
-                  <% entrySnapshotTop.forEach(function(entry, index) { %>
-                    <% if (entry && typeof entry.workerName === 'string' && entry.workerName.trim()) { %>
-                      <li class="store-entry-top__item">
-                        <span class="store-entry-top__rank"><%= index + 1 %>.</span>
-                        <span class="store-entry-top__name"><%= entry.workerName %></span>
-                        <span class="store-entry-top__score">
-                          <%= entriesTopListScoreLabel %>
-                          <strong><%= Number.isFinite(Number(entry.displayScore)) ? Number(entry.displayScore) : 0 %></strong>
-                        </span>
-                      </li>
-                    <% } %>
-                  <% }) %>
-                <% } %>
+              <ol class="store-entry-top__list">
+                <% entrySummary.topEntries.forEach(function(entry, index) { %>
+                  <li class="store-entry-top__item">
+                    <span class="store-entry-top__rank"><%= index + 1 %>.</span>
+                    <span class="store-entry-top__name"><%= entry.workerName %></span>
+                    <span class="store-entry-top__score">
+                      <%= entriesTopListScoreLabel %>
+                      <strong><%= entry.displayScore %></strong>
+                    </span>
+                  </li>
+                <% }) %>
               </ol>
-              <p
-                class="store-entries__empty store-entry-top__empty"
-                data-entry-top-empty
-                data-entry-top-empty-default="<%= entriesTopListEmptyText %>"
-                <%= entryHasPrefilledTop ? 'hidden' : '' %>
-              >
-                <%= topEmptyMessage %>
-              </p>
               <div class="store-entry-top__cta">
                 <a
                   class="store-entry-top__cta-link"
@@ -1050,10 +457,10 @@
                   target="_blank"
                   rel="noopener"
                 >
-                  <span class="sr-only">클릭하고 강밤톡방 참여 – 강남의 밤 오픈채팅</span>
+                  <span class="sr-only"><%= entriesText.chatLink || '클릭하고 강밤톡방 참여 – 강남의 밤 오픈채팅' %></span>
                   <img
                     class="store-entry-top__cta-image"
-                    src="/images/promo/카카오톡.JPG"
+                    src="/images/promo/카카오톡.webp"
                     alt="강밤톡방 참여 카카오톡 오픈채팅 안내 배너"
                     loading="lazy"
                   />
@@ -1071,9 +478,6 @@
   </div>
 
   <%
-  const resolvedLocation = shopLocation && typeof shopLocation === 'object' ? shopLocation : null;
-  const locationLat = resolvedLocation && Number.isFinite(resolvedLocation.lat) ? resolvedLocation.lat : null;
-  const locationLng = resolvedLocation && Number.isFinite(resolvedLocation.lng) ? resolvedLocation.lng : null;
   const locationInfoItems = [
     shop.name
       ? {
@@ -1129,14 +533,11 @@
             data-shop-id="<%= shop.id %>"
             data-shop-name="<%= shop.name %>"
             data-shop-address="<%= shop.address %>"
+            data-shop-search-address="<%= shop.searchAddress || shop.address %>"
             data-shop-district="<%= shop.district %>"
             data-shop-region="<%= shop.region %>"
             data-map-locale="<%= lang || 'ko' %>"
             data-map-provider="kakao"
-            <% if (locationLat !== null && locationLng !== null) { %>
-              data-shop-lat="<%= locationLat %>"
-              data-shop-lng="<%= locationLng %>"
-            <% } %>
           >
             <div
               class="shop-map__map business-profile-mini-map"
@@ -1181,7 +582,7 @@
           >
             <img
               class="seo-overview__promo-image"
-              src="/images/promo/midnightmens.png"
+              src="/images/promo/midnightmens.webp"
               alt="미드나잇맨즈 유흥 커뮤니티 홍보 배너"
               loading="lazy"
             />

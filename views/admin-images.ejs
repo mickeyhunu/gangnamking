@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>가게 사진 관리</title>
+    <link rel="stylesheet" href="/styles/pages/admin.css" />
+    <script src="/scripts/pages/admin-images.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>가게 사진 관리</h1>
+      <button class="button" type="button" data-logout>로그아웃</button>
+    </header>
+
+    <div class="layout" data-layout>
+      <nav class="stores" aria-label="가게 목록">
+        <div class="stores__tools">
+          <input type="search" placeholder="가게 이름, 업종 검색" aria-label="가게 검색" data-search />
+          <label class="stores__filter">
+            <input type="checkbox" data-only-empty />
+            <span data-only-empty-label>사진 없는 가게만</span>
+          </label>
+        </div>
+        <ul class="stores__list" data-store-list></ul>
+      </nav>
+
+      <main class="editor" data-editor>
+        <p class="empty" data-placeholder>가게 목록을 불러오는 중입니다.</p>
+        <section data-store-panel hidden>
+          <button class="button editor__back" type="button" data-back>가게 목록</button>
+          <div class="editor__header">
+            <div>
+              <h2 data-store-name></h2>
+              <p class="muted" data-store-info></p>
+            </div>
+            <a class="button" target="_blank" rel="noopener" data-store-link>가게 페이지 보기</a>
+          </div>
+
+          <label class="dropzone" data-dropzone>
+            <input class="visually-hidden" type="file" accept="image/*" multiple data-file-input />
+            <strong>사진 올리기</strong>
+            <span class="muted">눌러서 고르거나 여기로 끌어다 놓으세요. 여러 장도 됩니다.</span>
+          </label>
+
+          <p class="muted editor__help" data-help>첫 번째 사진이 목록에 나오는 대표 사진입니다. 순서는 화살표를 누르거나 사진을 끌어서 바꿉니다.</p>
+          <ol class="photos" data-photos></ol>
+        </section>
+      </main>
+    </div>
+
+    <p class="status" role="status" aria-live="polite" data-status hidden></p>
+  </body>
+</html>

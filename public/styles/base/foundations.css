@@ -1,5 +1,4 @@
 :root {
-  --color-bg: #05030a;
   --color-surface: #0b0616;
   --color-panel: #130b28;
   --color-primary: #ff2e8b;
@@ -7,7 +6,6 @@
   --color-text: #f7f6ff;
   --color-muted: #b1a7d6;
   --color-border: rgba(255, 255, 255, 0.1);
-  --color-glow: rgba(255, 46, 139, 0.38);
   --shadow-accent-inset: inset 0 0 0 1px rgba(255, 46, 139, 0.12);
   --max-width: 1120px;
   font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont,
@@ -63,43 +61,9 @@ img {
   text-align: center;
 }
 
-.section__title {
-  font-size: 2rem;
-  margin: 0 0 1rem;
-}
-
-.section__subtitle {
-  color: var(--color-muted);
-  margin: 0;
-  max-width: 520px;
-}
-
-.section__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  flex-wrap: wrap;
-  margin-bottom: 2.5rem;
-}
-
 @media (max-width: 540px) {
   .section {
     padding: 3.2rem 0;
-  }
-
-  .section__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .section__title {
-    font-size: 1.75rem;
-  }
-
-  .section__subtitle {
-    font-size: 0.95rem;
   }
 }
 

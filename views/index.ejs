@@ -1,13 +1,28 @@
-<%- include('partials/head', { title: pageTitle, description: metaDescription, seoKeywords, jsonLd }) %>
+<%- include('partials/head', {
+  title: pageTitle,
+  description: metaDescription,
+  seoKeywords,
+  jsonLd,
+  categoryFilterOptions: categories,
+  showViewToggle: true
+}) %>
+  <% const mapViewText = (t.shop && t.shop.mapView) || {}; %>
+  <% const statusText = (t.shop && t.shop.status) || {}; %>
   <section class="section" id="areas">
     <div class="container">
-      <div class="section__header">
-        <div>
-          <h2 class="section__title"><%= t.areas && t.areas.title ? t.areas.title : '' %></h2>
-          <p class="section__subtitle"><%= t.areas && t.areas.subtitle ? t.areas.subtitle : '' %></p>
-        </div>
+      <div
+        class="shop-map-view"
+        data-shop-map-view
+        data-kakao-key="<%= kakaoMapAppKey %>"
+        data-loading-text="<%= (t.shop && t.shop.map && t.shop.map.loading) || '' %>"
+        data-error-text="<%= mapViewText.error || '지도를 불러오지 못했습니다.' %>"
+        hidden
+      >
+        <div class="shop-map-view__canvas" data-shop-map-canvas></div>
+        <p class="shop-map-view__message" data-shop-map-message hidden></p>
+        <div class="shop-map-view__panel" data-shop-map-panel hidden></div>
       </div>
-      <div class="shop-groups">
+      <div class="shop-groups" data-shop-list-view>
         <% (shopsByCategory || []).forEach(function(group) { %>
           <section class="shop-category" data-category-section="<%= group.category %>">
             <header class="shop-category__header">
@@ -21,11 +36,27 @@
                   data-region="<%= shop.region %>"
                   data-district="<%= shop.district %>"
                   data-category="<%= shop.category %>"
-                  data-area-group="<%= shop.areaGroup %>"
+                  data-address="<%= shop.searchAddress %>"
+                  data-emoji="<%= shop.emoji %>"
+                  data-schedule="<%= JSON.stringify(shop.schedule) %>"
                 >
+                  <% if (shop.hours) { %>
+                    <span
+                      class="shop-status"
+                      data-shop-status
+                      data-open-label="<%= statusText.open || '영업 중' %>"
+                      data-closed-label="<%= statusText.closed || '영업 종료' %>"
+                      hidden
+                    >
+                      <span class="shop-status__lamp" aria-hidden="true"></span>
+                      <span data-shop-status-text></span>
+                    </span>
+                  <% } %>
                   <div class="shop-card__image">
                     <% if (shop.image) { %>
-                      <img src="<%= shop.image %>" alt="<%= shop.imageAlt || shop.name %>" />
+                      <img src="<%= shop.image %>" alt="<%= shop.imageAlt || shop.name %>" loading="lazy" />
+                    <% } else { %>
+                      <span class="shop-card__placeholder" aria-hidden="true"><%= shop.emoji || shop.name %></span>
                     <% } %>
                   </div>
                   <div class="shop-card__body">
@@ -34,6 +65,9 @@
                       <h3 class="shop-card__name"><%= shop.name %></h3>
                       <div class="shop-card__meta-row">
                         <span class="shop-card__category"><%= shop.category %></span>
+                        <% if (shop.hours) { %>
+                          <span class="shop-card__category" data-shop-hours><%= shop.hours %></span>
+                        <% } %>
                         <span class="shop-card__link">
                           <%= t.shop && t.shop.viewDetails ? t.shop.viewDetails : '' %>
                         </span>
@@ -80,7 +114,7 @@
           >
             <img
               class="seo-overview__promo-image"
-              src="/images/promo/midnightmens.png"
+              src="/images/promo/midnightmens.webp"
               alt="미드나잇맨즈 유흥 커뮤니티 홍보 배너"
               loading="lazy"
             />
@@ -90,7 +124,6 @@
     </section>
   <% } %>
 
-  <script id="region-district-data" type="application/json">
-    <%- JSON.stringify(districtMap) %>
-  </script>
-<%- include('partials/footer') %>
+<%- include('partials/footer', {
+  scripts: ['/scripts/features/shop-status.js', '/scripts/pages/shop-map.js']
+}) %>

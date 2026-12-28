@@ -16,6 +16,8 @@
       const next = slider.querySelector('[data-slider-next]');
       const dotsHost = slider.querySelector('[data-slider-dots]');
       const dotLabelTemplate = slider.dataset.dotLabel || 'View image {{index}}';
+      // 사진 위에 정보 카드가 겹쳐 있어, 카드 위에서도 밀 수 있게 사진을 감싼 영역 전체에서 받습니다.
+      const swipeArea = slider.parentElement;
       let index = 0;
       let timer;
 
@@ -25,6 +27,13 @@
 
       function updateTransform() {
         track.style.transform = `translateX(-${index * 100}%)`;
+        // 옆 사진을 미리 불러와 밀 때 빈 화면이 보이지 않게 합니다.
+        [index - 1, index + 1].forEach((nearIndex) => {
+          const image = slides[nearIndex] && slides[nearIndex].querySelector('img');
+          if (image) {
+            image.loading = 'eager';
+          }
+        });
         if (dotsHost) {
           const dots = dotsHost.querySelectorAll('.detail-gallery__dot');
           dots.forEach((dot, dotIndex) => {
@@ -56,6 +65,106 @@
           window.clearInterval(timer);
           timer = undefined;
         }
+      }
+
+      function goToNearSlide(step) {
+        goToSlide(Math.min(Math.max(index + step, 0), slides.length - 1));
+      }
+
+      function enableDrag() {
+        let drag = null;
+
+        function endDrag(event, isCancelled) {
+          if (!drag || event.pointerId !== drag.id) {
+            return;
+          }
+
+          const { isMoving, distance, startedAt } = drag;
+          drag = null;
+          track.style.transition = '';
+          swipeArea.classList.remove('is-swiping');
+
+          if (isMoving) {
+            const isFlick = Math.abs(distance) > 30 && Date.now() - startedAt < 300;
+            const isFar = Math.abs(distance) > slider.clientWidth * 0.2;
+            goToNearSlide(!isCancelled && (isFlick || isFar) ? -Math.sign(distance) : 0);
+          }
+
+          // 마우스는 사진 밖으로 나갈 때 자동 넘김을 다시 시작합니다.
+          if (event.pointerType !== 'mouse') {
+            startAuto();
+          }
+        }
+
+        swipeArea.addEventListener('pointerdown', (event) => {
+          if (!event.isPrimary || event.button !== 0 || event.target.closest('a, button')) {
+            return;
+          }
+          stopAuto();
+          drag = {
+            id: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            startedAt: Date.now(),
+            distance: 0,
+            isMoving: false,
+          };
+        });
+
+        swipeArea.addEventListener('pointermove', (event) => {
+          if (!drag || event.pointerId !== drag.id) {
+            return;
+          }
+
+          const distance = event.clientX - drag.startX;
+
+          if (!drag.isMoving) {
+            if (Math.abs(distance) < 8 || Math.abs(distance) < Math.abs(event.clientY - drag.startY)) {
+              return;
+            }
+            drag.isMoving = true;
+            swipeArea.setPointerCapture(event.pointerId);
+            swipeArea.classList.add('is-swiping');
+            track.style.transition = 'none';
+          }
+
+          drag.distance = distance;
+          // 처음과 마지막 사진에서는 덜 움직여 끝이라는 것을 알 수 있게 합니다.
+          const isEdge = distance > 0 ? index === 0 : index === slides.length - 1;
+          track.style.transform = `translateX(calc(-${index * 100}% + ${isEdge ? distance / 4 : distance}px))`;
+        });
+
+        swipeArea.addEventListener('pointerup', (event) => endDrag(event, false));
+        swipeArea.addEventListener('pointercancel', (event) => endDrag(event, true));
+        swipeArea.addEventListener('dragstart', (event) => event.preventDefault());
+      }
+
+      /** 트랙패드의 좌우 스크롤이나 Shift+휠. 한 번 밀 때 한 장씩 넘깁니다. */
+      function enableWheel() {
+        let total = 0;
+        let hasMoved = false;
+        let idleTimer;
+
+        swipeArea.addEventListener('wheel', (event) => {
+          const deltaX = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+
+          if (Math.abs(deltaX) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) {
+            return;
+          }
+
+          event.preventDefault();
+          total += deltaX;
+          window.clearTimeout(idleTimer);
+          idleTimer = window.setTimeout(() => {
+            total = 0;
+            hasMoved = false;
+          }, 150);
+
+          if (!hasMoved && Math.abs(total) > 30) {
+            hasMoved = true;
+            goToNearSlide(Math.sign(total));
+          }
+        }, { passive: false });
       }
 
       if (dotsHost && slides.length > 1) {
@@ -91,404 +200,29 @@
         });
       }
 
-      slider.addEventListener('mouseenter', stopAuto);
-      slider.addEventListener('mouseleave', startAuto);
-      slider.addEventListener('touchstart', stopAuto, { passive: true });
-      slider.addEventListener('touchend', startAuto, { passive: true });
+      if (slides.length > 1) {
+        swipeArea.classList.add('is-swipeable');
+        swipeArea.addEventListener('mouseenter', stopAuto);
+        swipeArea.addEventListener('mouseleave', startAuto);
+        enableDrag();
+        enableWheel();
+      }
 
       updateTransform();
       startAuto();
     });
   }
 
-  const entrySections = Array.from(document.querySelectorAll('[data-entry-endpoint]'));
-
-  if (entrySections.length && typeof window.fetch === 'function') {
-    entrySections.forEach((section) => {
-      const endpoint = (section.dataset.entryEndpoint || '').trim();
-      if (!endpoint) {
-        return;
-      }
-
-      const isPrefilled = (section.dataset.entryPrefilled || '').toLowerCase() === 'true';
-      const prefillNode = section.querySelector('[data-entry-prefill]');
-      let prefillSummary = null;
-
-      if (prefillNode && prefillNode.textContent) {
-        try {
-          prefillSummary = JSON.parse(prefillNode.textContent);
-        } catch (error) {
-          prefillSummary = null;
-        }
-      }
-
-      const totalNode = section.querySelector('[data-entry-total]');
-      const workerList = section.querySelector('[data-entry-worker-list]');
-      const workerEmpty = section.querySelector('[data-entry-empty-message]');
-      const topList = section.querySelector('[data-entry-top-list]');
-      const topEmpty = section.querySelector('[data-entry-top-empty]');
-      const moreLink = section.querySelector('[data-entry-more-link]');
-      const moreCount = section.querySelector('[data-entry-more-count]');
-      const errorText = section.dataset.entryErrorText || '';
-      const scoreLabel = section.dataset.entryTopScoreLabel || '';
-      const locale = section.dataset.entryLocale || 'ko';
-      const visibleWorkerLimit = Math.max(0, Number(section.dataset.entryVisibleLimit) || 15);
-      const workerRowSize = 5;
-      const workerEmptyDefault = workerEmpty
-        ? workerEmpty.dataset.entryEmptyDefault || workerEmpty.textContent || ''
-        : '';
-      const topEmptyDefault = topEmpty
-        ? topEmpty.dataset.entryTopEmptyDefault || topEmpty.textContent || workerEmptyDefault
-        : workerEmptyDefault;
-      let numberFormatter;
-
-      try {
-        numberFormatter = new Intl.NumberFormat(locale);
-      } catch (error) {
-        numberFormatter = new Intl.NumberFormat();
-      }
-
-      function setWorkerMessage(message) {
-        if (workerEmpty) {
-          workerEmpty.textContent = message || '';
-          workerEmpty.hidden = !message;
-        }
-      }
-
-      function setTopMessage(message) {
-        if (topEmpty) {
-          topEmpty.textContent = message || '';
-          topEmpty.hidden = !message;
-        }
-      }
-
-      function getVisibleWorkerSummary(summary) {
-        const names = [];
-        const rows = summary && Array.isArray(summary.workerRows) ? summary.workerRows : [];
-
-        rows.forEach((row) => {
-          if (!Array.isArray(row)) {
-            return;
-          }
-
-          row.forEach((name) => {
-            if (typeof name === 'string' && name.trim()) {
-              names.push(name.trim());
-            }
-          });
-        });
-
-        const visibleNames = names.slice(0, visibleWorkerLimit);
-        const visibleRows = [];
-
-        for (let index = 0; index < visibleNames.length; index += workerRowSize) {
-          visibleRows.push(visibleNames.slice(index, index + workerRowSize));
-        }
-
-        const hiddenFromRows = Math.max(0, names.length - visibleNames.length);
-        const hiddenFromSummary = Number(summary && summary.hiddenWorkerCount);
-
-        return {
-          rows: visibleRows,
-          hiddenWorkerCount: Math.max(
-            Number.isFinite(hiddenFromSummary) ? hiddenFromSummary : 0,
-            hiddenFromRows
-          ),
-        };
-      }
-
-      function renderWorkerRows(rows) {
-        if (!workerList) {
-          return false;
-        }
-
-        workerList.innerHTML = '';
-
-        if (!Array.isArray(rows) || !rows.length) {
-          workerList.hidden = true;
-          return false;
-        }
-
-        const fragment = document.createDocumentFragment();
-
-        rows.forEach((row) => {
-          if (!Array.isArray(row) || !row.length) {
-            return;
-          }
-
-          const item = document.createElement('li');
-          item.className = 'store-entry-workers__item';
-
-          row.forEach((name) => {
-            if (typeof name !== 'string' || !name.trim()) {
-              return;
-            }
-            const span = document.createElement('span');
-            span.className = 'store-entry-workers__name';
-            span.textContent = name;
-            item.appendChild(span);
-          });
-
-          if (item.childElementCount) {
-            fragment.appendChild(item);
-          }
-        });
-
-        if (!fragment.childElementCount) {
-          workerList.hidden = true;
-          return false;
-        }
-
-        workerList.appendChild(fragment);
-        workerList.hidden = false;
-        return true;
-      }
-
-      function renderMoreLink(summary) {
-        if (!moreLink) {
-          return;
-        }
-
-        const hiddenCount = Number(summary && summary.hiddenWorkerCount);
-        const summaryHref = summary && typeof summary.moreLink === 'string'
-          ? summary.moreLink.trim()
-          : '';
-        const href = summaryHref || moreLink.getAttribute('href') || '';
-
-        if (!Number.isFinite(hiddenCount) || hiddenCount <= 0 || !href) {
-          moreLink.hidden = true;
-          if (moreCount) {
-            moreCount.textContent = '0';
-          }
-          return;
-        }
-
-        moreLink.href = href;
-        if (moreCount) {
-          moreCount.textContent = numberFormatter.format(hiddenCount);
-        }
-        moreLink.hidden = false;
-      }
-
-      function renderTopEntries(entries) {
-        if (!topList) {
-          return false;
-        }
-
-        topList.innerHTML = '';
-
-        if (!Array.isArray(entries) || !entries.length) {
-          topList.hidden = true;
-          return false;
-        }
-
-        const fragment = document.createDocumentFragment();
-
-        entries.forEach((entry, index) => {
-          if (!entry || typeof entry.workerName !== 'string' || !entry.workerName.trim()) {
-            return;
-          }
-
-          const item = document.createElement('li');
-          item.className = 'store-entry-top__item';
-
-          const rank = document.createElement('span');
-          rank.className = 'store-entry-top__rank';
-          rank.textContent = `${index + 1}.`;
-
-          const name = document.createElement('span');
-          name.className = 'store-entry-top__name';
-          name.textContent = entry.workerName;
-
-          const score = document.createElement('span');
-          score.className = 'store-entry-top__score';
-          if (scoreLabel) {
-            score.appendChild(document.createTextNode(`${scoreLabel} `));
-          }
-          const strong = document.createElement('strong');
-          const displayScore = Number(entry.displayScore);
-          strong.textContent = numberFormatter.format(
-            Number.isFinite(displayScore) ? displayScore : 0
-          );
-          score.appendChild(strong);
-
-          item.appendChild(rank);
-          item.appendChild(name);
-          item.appendChild(score);
-          fragment.appendChild(item);
-        });
-
-        if (!fragment.childElementCount) {
-          topList.hidden = true;
-          return false;
-        }
-
-        topList.appendChild(fragment);
-        topList.hidden = false;
-        return true;
-      }
-
-      function applySummary(summary) {
-        if (!summary || summary.enabled === false) {
-          setWorkerMessage(workerEmptyDefault);
-          setTopMessage(topEmptyDefault);
-          if (workerList) {
-            workerList.hidden = true;
-            workerList.innerHTML = '';
-          }
-          if (topList) {
-            topList.hidden = true;
-            topList.innerHTML = '';
-          }
-          if (totalNode) {
-            totalNode.textContent = '0';
-          }
-          renderMoreLink(null);
-          return;
-        }
-
-        if (totalNode) {
-          const total = Number(summary.totalCount);
-          totalNode.textContent = numberFormatter.format(
-            Number.isFinite(total) ? total : 0
-          );
-        }
-
-        const visibleWorkerSummary = getVisibleWorkerSummary(summary);
-        const hasWorkers = renderWorkerRows(visibleWorkerSummary.rows);
-        if (workerEmpty) {
-          workerEmpty.hidden = hasWorkers;
-          if (!hasWorkers) {
-            workerEmpty.textContent = workerEmptyDefault;
-          }
-        }
-
-        renderMoreLink({
-          ...summary,
-          hiddenWorkerCount: visibleWorkerSummary.hiddenWorkerCount,
-        });
-
-        const hasTopEntries = renderTopEntries(summary.topEntries);
-        if (topEmpty) {
-          topEmpty.hidden = hasTopEntries;
-          if (!hasTopEntries) {
-            topEmpty.textContent = topEmptyDefault;
-          }
-        }
-      }
-
-      function showError() {
-        if (workerList) {
-          workerList.hidden = true;
-          workerList.innerHTML = '';
-        }
-        if (topList) {
-          topList.hidden = true;
-          topList.innerHTML = '';
-        }
-        setWorkerMessage(workerEmptyDefault);
-        setTopMessage(topEmptyDefault);
-        renderMoreLink(null);
-      }
-
-      async function fetchEntries() {
-        try {
-          const response = await window.fetch(endpoint, {
-            headers: {
-              Accept: 'application/json',
-            },
-            credentials: 'same-origin',
-          });
-
-          if (!response.ok) {
-            throw new Error('Failed to fetch entry summary');
-          }
-
-          const payload = await response.json();
-          applySummary(payload && typeof payload === 'object' ? payload : null);
-        } catch (error) {
-          showError();
-        }
-      }
-
-      if (prefillSummary) {
-        applySummary(prefillSummary);
-
-        if (!isPrefilled) {
-          fetchEntries();
-        }
-        return;
-      }
-
-      if (!isPrefilled) {
-        fetchEntries();
-      }
-    });
-  }
-
-  const seoEditor = document.querySelector('[data-seo-editor]');
-  if (seoEditor) {
-    const textarea = seoEditor.querySelector('textarea');
-
-    if (!textarea) {
-      return;
-    }
-
-    const copyButton = seoEditor.querySelector('[data-action="copy"]');
-    const status = seoEditor.querySelector('[data-status]');
-    const metaKeywords = document.querySelector('meta[name="keywords"]');
-    const successMessage = seoEditor.dataset.successMessage || 'Copied keywords.';
-    const errorMessage = seoEditor.dataset.errorMessage || 'Copy failed. Please try again.';
-    let statusTimer;
-
-    function setStatus(message, isSuccess) {
-      if (!status) {
-        return;
-      }
-      status.textContent = message;
-      status.style.color = isSuccess ? '#ff9bd1' : 'var(--color-muted)';
-      if (statusTimer) {
-        window.clearTimeout(statusTimer);
-      }
-      if (message) {
-        statusTimer = window.setTimeout(() => {
-          status.textContent = '';
-        }, 4000);
-      }
-    }
-
-    function updateMetaKeywords() {
-      if (metaKeywords) {
-        metaKeywords.setAttribute('content', textarea.value.trim());
-      }
-    }
-
-    textarea.addEventListener('input', updateMetaKeywords);
-
-    if (copyButton) {
-      copyButton.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(textarea.value);
-          setStatus(successMessage, true);
-        } catch (error) {
-          setStatus(errorMessage, false);
-        }
-      });
-    }
-  }
-
-
   const mapHost = document.querySelector('[data-shop-map]');
   if (mapHost) {
     const mapContainer = mapHost.querySelector('[data-map-region]');
     const address = (mapHost.dataset.shopAddress || '').trim();
+    const searchAddress = (mapHost.dataset.shopSearchAddress || address).trim();
     const district = (mapHost.dataset.shopDistrict || '').trim();
     const region = (mapHost.dataset.shopRegion || '').trim();
     const venueName = (mapHost.dataset.shopName || '').trim();
-    const latValue = mapHost.dataset.shopLat;
-    const lngValue = mapHost.dataset.shopLng;
-    let lat = typeof latValue === 'string' && latValue.trim() !== '' ? Number.parseFloat(latValue) : NaN;
-    let lng = typeof lngValue === 'string' && lngValue.trim() !== '' ? Number.parseFloat(lngValue) : NaN;
+    let lat = NaN;
+    let lng = NaN;
 
     function hasCoordinates() {
       return Number.isFinite(lat) && Number.isFinite(lng);
@@ -557,13 +291,13 @@
     }
 
     function resolveCoordinatesWithKakaoMaps(callback) {
-      if (hasCoordinates() || !address || !window.kakao || !window.kakao.maps || !window.kakao.maps.services) {
+      if (hasCoordinates() || !searchAddress || !window.kakao || !window.kakao.maps || !window.kakao.maps.services) {
         callback();
         return;
       }
 
       const geocoder = new window.kakao.maps.services.Geocoder();
-      geocoder.addressSearch(address, (results, status) => {
+      geocoder.addressSearch(searchAddress, (results, status) => {
         if (status === window.kakao.maps.services.Status.OK && Array.isArray(results) && results[0]) {
           const resolvedLat = Number.parseFloat(results[0].y);
           const resolvedLng = Number.parseFloat(results[0].x);

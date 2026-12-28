@@ -1,0 +1,79 @@
+/* 메인 상단 필터: 첫 줄은 지역과 보기 전환, 둘째 줄은 업종 */
+.site-subheader__container--filters {
+  gap: 0.6rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.site-subheader__container--filters .site-subheader__top-row {
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-subheader__container--filters .site-subheader__filters {
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-subheader__container--filters .area-filter {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.site-subheader__container--filters .area-filter--districts:not([hidden]) {
+  padding-left: 0.6rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.site-subheader__container--filters .area-filter--categories {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.site-subheader__container--filters .area-filter__button {
+  height: 2.1rem;
+  padding: 0 0.9rem;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.site-subheader__container--filters .area-filter__button.is-active {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  box-shadow: none;
+}
+
+.site-subheader__container--filters .view-toggle {
+  padding: 0.15rem;
+}
+
+.site-subheader__container--filters .view-toggle__button {
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1.05rem;
+}
+
+/* 좁은 화면에서는 업종을 한 줄로 두고 옆으로 넘깁니다. */
+@media (max-width: 640px) {
+  .site-subheader__container--filters .area-filter--categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-subheader__container--filters {
+    padding: 0.65rem 1.1rem;
+  }
+}

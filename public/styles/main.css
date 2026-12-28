@@ -3,8 +3,9 @@
 @import url('./layout/branding.css');
 @import url('./components/utilities.css');
 @import url('./components/navigation.css');
-@import url('./components/area-menu.css');
+@import url('./components/filter-bar.css');
 @import url('./components/language-select.css');
 @import url('./components/background-audio.css');
 @import url('./components/shop-list.css');
+@import url('./components/shop-map-view.css');
 @import url('./components/shop-detail.css');
