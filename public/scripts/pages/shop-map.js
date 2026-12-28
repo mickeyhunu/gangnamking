@@ -12,7 +12,10 @@
   const panel = section.querySelector('[data-shop-map-panel]');
   const cards = Array.from(document.querySelectorAll('[data-grid] .shop-card'));
   const CACHE_KEY = 'shopCoordinates';
-  const NAME_VISIBLE_LEVEL = 4;
+  const LARGE_PIN_LEVEL = 4;
+  const FAR_DISTANCE_KM = 4;
+  // 핀끼리 살짝 겹치는 것은 허용해 더 많은 가게를 보여줍니다.
+  const PIN_SPACING = 0.8;
 
   let map = null;
   let loading = null;
@@ -120,6 +123,24 @@
     return card.querySelector('.shop-card__name').textContent.trim();
   }
 
+  /** 대표 이미지. 사진이 없으면 이모지를 보여줍니다. */
+  function createPicture(card, className) {
+    const picture = createElement('span', className);
+    const source = card.querySelector('.shop-card__image img');
+
+    if (source) {
+      const image = document.createElement('img');
+      image.src = source.getAttribute('src');
+      image.alt = '';
+      image.decoding = 'async';
+      picture.appendChild(image);
+    } else {
+      picture.textContent = card.dataset.emoji || '●';
+    }
+
+    return picture;
+  }
+
   function getVisibleCards(place) {
     return place.cards.filter((card) => card.style.display !== 'none');
   }
@@ -132,13 +153,42 @@
     visible.forEach((card) => {
       const link = createElement('a', 'shop-map-view__shop');
       link.href = card.href;
-      link.appendChild(createElement('strong', '', getName(card)));
-      link.appendChild(createElement('span', 'shop-card__category', card.dataset.category));
+      const info = createElement('span', 'shop-map-view__shop-info');
+      info.appendChild(createElement('strong', '', getName(card)));
+      info.appendChild(createElement('span', 'shop-card__category', card.dataset.category));
       card.querySelectorAll('[data-shop-hours], [data-shop-status]').forEach((element) => {
-        link.appendChild(element.cloneNode(true));
+        info.appendChild(element.cloneNode(true));
       });
+      link.appendChild(createPicture(card, 'shop-map-view__shop-image'));
+      link.appendChild(info);
       panel.appendChild(link);
     });
+  }
+
+  function renderPin(place, visible) {
+    const key = visible.map((card) => card.href).join();
+
+    // 보이는 가게가 그대로면 이미지를 다시 만들지 않습니다.
+    if (place.renderedKey === key) {
+      return;
+    }
+
+    place.renderedKey = key;
+    const [first] = visible;
+    const extraCount = visible.length - 1;
+    const picture = createElement('span', 'shop-pin__picture');
+    picture.appendChild(createPicture(first, 'shop-pin__image'));
+
+    if (extraCount) {
+      picture.appendChild(createElement('span', 'shop-pin__count', `+${extraCount}`));
+    }
+
+    const name = createElement('span', 'shop-pin__name');
+    name.append(createElement('span', 'shop-pin__category', first.dataset.category), ` ${getName(first)}`);
+    place.pin.replaceChildren(picture, name);
+    const names = visible.map((card) => `${card.dataset.category} ${getName(card)}`).join(', ');
+    place.pin.setAttribute('aria-label', names);
+    place.pin.title = names;
   }
 
   function updatePins() {
@@ -150,21 +200,65 @@
         return;
       }
 
-      const name = visible.map(getName).join(', ');
-      place.pin.querySelector('.shop-pin__icon').textContent = visible.length > 1
-        ? String(visible.length)
-        : visible[0].dataset.emoji || '●';
-      place.pin.querySelector('.shop-pin__name').textContent = name;
-      place.pin.setAttribute('aria-label', name);
+      renderPin(place, visible);
       const isOpen = visible.some((card) => card.dataset.open === 'true');
       const isSelected = place === selectedPlace;
       place.pin.classList.toggle('shop-pin--open', isOpen);
       place.pin.classList.toggle('shop-pin--selected', isSelected);
-      // 핀이 겹치면 선택한 가게, 영업 중인 가게 순으로 위에 보입니다.
-      place.overlay.setZIndex(isSelected ? 3 : isOpen ? 2 : 1);
+      // 핀이 겹치면 선택한 가게, 영업 중인 가게 순으로 먼저 보여줍니다.
+      place.priority = isSelected ? 3 : isOpen ? 2 : 1;
     });
 
+    arrangePins();
     renderPanel();
+  }
+
+  /** 겹치는 핀은 작은 점으로 줄입니다. 지도를 확대해 자리가 생기면 다시 펼칩니다. */
+  function arrangePins() {
+    const projection = map.getProjection();
+    const visible = places.filter((place) => getVisibleCards(place).length);
+
+    visible.forEach((place) => place.pin.classList.remove('shop-pin--dot'));
+
+    const boxes = visible.map((place) => {
+      const point = projection.containerPointFromCoords(place.position);
+      return {
+        place,
+        x: point.x,
+        y: point.y,
+        width: place.pin.offsetWidth,
+        height: place.pin.offsetHeight,
+      };
+    });
+    const shown = [];
+
+    boxes.sort((a, b) => b.place.priority - a.place.priority).forEach((box) => {
+      const isBlocked = shown.some((other) => (
+        Math.abs(other.x - box.x) < ((other.width + box.width) / 2) * PIN_SPACING
+        && Math.abs(other.y - box.y) < ((other.height + box.height) / 2) * PIN_SPACING
+      ));
+
+      box.place.pin.classList.toggle('shop-pin--dot', isBlocked);
+      box.place.overlay.setZIndex(isBlocked ? 0 : box.place.priority);
+
+      if (!isBlocked) {
+        shown.push(box);
+      }
+    });
+  }
+
+  function getMedian(values) {
+    return [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  }
+
+  /** 멀리 떨어진 몇 곳 때문에 지도가 너무 넓어지지 않게, 가게가 모인 지역만 고릅니다. */
+  function getMainArea(visible) {
+    const lat = getMedian(visible.map((place) => place.lat));
+    const lng = getMedian(visible.map((place) => place.lng));
+    const near = visible.filter((place) => (
+      Math.hypot((place.lat - lat) * 111, (place.lng - lng) * 88) <= FAR_DISTANCE_KM
+    ));
+    return near.length >= visible.length * 0.9 ? near : visible;
   }
 
   function fitToVisiblePins() {
@@ -172,7 +266,7 @@
     const visible = places.filter((place) => getVisibleCards(place).length);
 
     if (visible.length) {
-      visible.forEach((place) => bounds.extend(place.position));
+      getMainArea(visible).forEach((place) => bounds.extend(place.position));
       map.setBounds(bounds);
     }
   }
@@ -180,26 +274,29 @@
   function createPin(place) {
     const pin = createElement('button', 'shop-pin');
     pin.type = 'button';
-    pin.appendChild(createElement('span', 'shop-pin__icon'));
-    pin.appendChild(createElement('span', 'shop-pin__name'));
     pin.addEventListener('click', () => {
       selectedPlace = place;
       updatePins();
       map.panTo(place.position);
     });
 
+    // 핀 크기가 바뀌어도 가운데가 항상 가게 위치에 오게 합니다.
+    const anchor = createElement('div', 'shop-pin-anchor');
+    anchor.appendChild(pin);
+
     place.pin = pin;
     place.position = new window.kakao.maps.LatLng(place.lat, place.lng);
     place.overlay = new window.kakao.maps.CustomOverlay({
       position: place.position,
-      content: pin,
-      yAnchor: 0.5,
+      content: anchor,
+      xAnchor: 0,
+      yAnchor: 0,
       clickable: true,
     });
   }
 
-  function updateNameVisibility() {
-    canvas.classList.toggle('shop-map-view__canvas--names', map.getLevel() <= NAME_VISIBLE_LEVEL);
+  function updatePinSize() {
+    canvas.classList.toggle('shop-map-view__canvas--large', map.getLevel() <= LARGE_PIN_LEVEL);
   }
 
   async function initializeMap() {
@@ -209,7 +306,7 @@
     const kakaoMaps = window.kakao.maps;
     map = new kakaoMaps.Map(canvas, { center: new kakaoMaps.LatLng(37.5045, 127.037), level: 6 });
     map.addControl(new kakaoMaps.ZoomControl(), kakaoMaps.ControlPosition.RIGHT);
-    kakaoMaps.event.addListener(map, 'zoom_changed', updateNameVisibility);
+    kakaoMaps.event.addListener(map, 'zoom_changed', updatePinSize);
     kakaoMaps.event.addListener(map, 'click', () => {
       selectedPlace = null;
       updatePins();
@@ -219,7 +316,9 @@
     places.forEach(createPin);
     updatePins();
     fitToVisiblePins();
-    updateNameVisibility();
+    updatePinSize();
+    arrangePins();
+    kakaoMaps.event.addListener(map, 'idle', arrangePins);
     setMessage('');
   }
 

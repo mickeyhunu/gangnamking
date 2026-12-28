@@ -4,8 +4,8 @@
     "meta": {
       "siteName": "룸빵1번지",
       "defaultTitle": "룸빵1번지",
-      "indexTitle": "룸빵1번지 - 강남 룸빵·하이퍼블릭·셔츠룸 최저가 예약",
-      "description": "강남, 논현, 역삼 중심 룸빵·하이퍼블릭·셔츠룸·가라오케 업소를 지역별로 비교하고 최저가 예약 혜택과 담당자 상담을 확인하세요.",
+      "indexTitle": "룸빵1번지 - 강남 룸빵·쩜오·텐프로·텐카페·일프로·하이퍼블릭·셔츠룸 최저가 예약",
+      "description": "강남, 논현, 역삼 중심 룸빵·쩜오·텐프로·텐카페·일프로·하이퍼블릭·셔츠룸·가라오케 업소를 지역별로 비교하고 최저가 예약 혜택과 담당자 상담을 확인하세요.",
       "shopTitleTemplate": "{{shopName}} - {{district}} {{category}} 가격·예약 | 룸빵1번지",
       "shopDescriptionTemplate": "{{region}} {{shopName}} {{category}} 업소의 가격표, 위치, 영업시간, 담당자 예약 상담 정보를 룸빵1번지에서 확인하세요."
     },

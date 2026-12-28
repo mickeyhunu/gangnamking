@@ -129,51 +129,157 @@
 .shop-map-view__shop {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.6rem;
-  padding: 0.9rem 1rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: rgba(11, 6, 22, 0.95);
 }
 
-.shop-pin {
-  display: inline-flex;
+.shop-map-view__shop-info {
+  display: flex;
+  flex: 1;
   align-items: center;
-  gap: 0.3rem;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 0.3rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  min-width: 0;
+}
+
+.shop-map-view__shop-info strong {
+  width: 100%;
+}
+
+.shop-map-view__shop-image,
+.shop-pin__image {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
   justify-content: center;
-  border: 2px solid #6b6780;
-  border-radius: 999px;
+  overflow: hidden;
   background: #130b28;
+}
+
+.shop-map-view__shop-image {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  font-size: 2rem;
+}
+
+.shop-map-view__shop-image img,
+.shop-pin__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-pin-anchor {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.shop-pin {
+  --pin-size: 40px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
-  font: 600 13px/1 'Noto Sans KR', 'Pretendard', sans-serif;
+  font: 600 11px/1.2 'Noto Sans KR', 'Pretendard', sans-serif;
   cursor: pointer;
 }
 
-.shop-pin__icon {
-  font-size: 14px;
+.shop-map-view__canvas--large .shop-pin,
+.shop-pin--selected {
+  --pin-size: 52px;
+  font-size: 13px;
+}
+
+.shop-pin__picture {
+  position: relative;
+}
+
+.shop-pin__image {
+  width: var(--pin-size);
+  height: var(--pin-size);
+  border: 2px solid #6b6780;
+  border-radius: 10px;
+  font-size: calc(var(--pin-size) * 0.5);
+}
+
+.shop-pin__count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  font-size: 11px;
 }
 
 .shop-pin__name {
-  display: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(11, 6, 22, 0.9);
   white-space: nowrap;
 }
 
-.shop-map-view__canvas--names .shop-pin__name,
-.shop-pin--selected .shop-pin__name {
-  display: inline;
+.shop-pin__category {
+  color: #ff9ed2;
 }
 
-.shop-pin--open {
+.shop-pin--selected .shop-pin__category,
+.shop-pin:hover .shop-pin__category {
+  color: inherit;
+}
+
+.shop-pin--open .shop-pin__image {
   border-color: #22e06b;
   box-shadow: 0 0 10px rgba(34, 224, 107, 0.75);
 }
 
-.shop-pin--selected {
+.shop-pin--selected .shop-pin__image {
+  border-color: var(--color-primary);
+}
+
+.shop-pin--selected .shop-pin__name {
   background: var(--color-primary);
+}
+
+.shop-pin:hover .shop-pin__name {
+  background: var(--color-primary);
+}
+
+/* 다른 핀과 겹칠 때. 누르기 쉽게 점보다 넓은 영역을 받습니다. */
+.shop-pin--dot {
+  padding: 5px;
+}
+
+.shop-pin--dot .shop-pin__name,
+.shop-pin--dot .shop-pin__count,
+.shop-pin--dot .shop-pin__image > * {
+  display: none;
+}
+
+.shop-pin--dot .shop-pin__image {
+  width: 14px;
+  height: 14px;
+  border-color: #fff;
+  border-radius: 50%;
+  background: #6b6780;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  font-size: 0;
+}
+
+.shop-pin--dot.shop-pin--open .shop-pin__image {
+  border-color: #fff;
+  background: #16a34a;
 }
 
 @media (max-width: 640px) {
