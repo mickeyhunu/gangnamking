@@ -8,6 +8,7 @@ const REFRESH_INTERVAL_MS = 60 * 1000;
 const RETRY_INTERVAL_MS = 5 * 1000;
 
 let shops = [];
+let unlistedStores = [];
 let translations = {};
 let isWatching = false;
 let missingTranslations = null;
@@ -22,10 +23,11 @@ function loadTranslations() {
 
 async function loadShops() {
   try {
-    const { shops: nextShops, missing } = await fetchStores();
+    const { shops: nextShops, unlistedStores: nextUnlistedStores, missing } = await fetchStores();
 
     if (nextShops.length) {
       shops = nextShops;
+      unlistedStores = nextUnlistedStores;
       missingTranslations = missing;
     } else {
       console.error('[dataStore] INFO_STORE returned no stores; keeping previous data.');
@@ -74,6 +76,11 @@ function getShops() {
   return shops;
 }
 
+/** 웹사이트에 올리지 않는 가게 (사진 관리 페이지용) */
+function getUnlistedStores() {
+  return unlistedStores;
+}
+
 /** 상호가 바뀐 가게의 예전 주소(id)로 들어온 경우 현재 가게를 찾습니다. */
 function findRedirectShop(identifier) {
   return shops.find((shop) => shop.oldSlugs.includes(identifier)) || null;
@@ -87,6 +94,7 @@ module.exports = {
   initializeDataStore,
   refreshShops,
   getShops,
+  getUnlistedStores,
   findRedirectShop,
   getTranslations,
 };

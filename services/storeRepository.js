@@ -17,7 +17,7 @@ const STORE_QUERY = `
    ORDER BY storeNo ASC`;
 const PRICE_QUERY = 'SELECT * FROM chatBot_DB.INFO_STORE_PRICE ORDER BY storeNo ASC, sortOrder ASC';
 
-// INFO_STORE에는 있지만 웹사이트에는 올리지 않는 업종
+// INFO_STORE에는 있지만 웹사이트에는 올리지 않는 업종. 사진 관리 페이지에는 나옵니다.
 const EXCLUDED_CATEGORIES = ['클럽'];
 
 // 업종별 요금 안내 문구 (translations.json의 shop.pricing.notes). 등록된 요금이 있으면 함께 보여줍니다.
@@ -171,7 +171,7 @@ function mapStoreRow(row) {
 
   const category = text(row.industryCode);
 
-  if (!Number.isInteger(storeNo) || storeNo <= 0 || !name || EXCLUDED_CATEGORIES.includes(category)) {
+  if (!Number.isInteger(storeNo) || storeNo <= 0 || !name) {
     return null;
   }
 
@@ -279,6 +279,7 @@ function mergeStoreDetail(store, priceRows, images) {
   };
 }
 
+/** shops는 웹사이트에 올리는 가게, unlistedStores는 사진 관리 페이지에만 나오는 가게입니다. */
 async function fetchStores() {
   const [[storeRows], [priceRows], imageUrls] = await Promise.all([
     pool.query(STORE_QUERY),
@@ -287,7 +288,10 @@ async function fetchStores() {
   ]);
   const translator = createTranslator();
 
-  const shops = storeRows.map(mapStoreRow).filter(Boolean).map((store) => {
+  const stores = storeRows.map(mapStoreRow).filter(Boolean);
+  const isListed = (store) => !EXCLUDED_CATEGORIES.includes(store.category);
+
+  const shops = stores.filter(isListed).map((store) => {
     const shop = mergeStoreDetail(
       store,
       priceRows.filter((row) => row.storeNo === store.storeNo),
@@ -297,7 +301,12 @@ async function fetchStores() {
     return { ...shop, translations: buildTranslations(shop, translator) };
   });
 
-  return { shops, missing: translator.missing };
+  const unlistedStores = stores.filter((store) => !isListed(store)).map((store) => ({
+    ...store,
+    images: imageUrls.get(store.storeNo) || [],
+  }));
+
+  return { shops, unlistedStores, missing: translator.missing };
 }
 
 module.exports = {

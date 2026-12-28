@@ -1,5 +1,5 @@
 const { isAdminConfigured, isLoggedIn, logIn, logOut } = require('../middleware/adminAuth');
-const { getShops, refreshShops } = require('../services/dataStore');
+const { getShops, getUnlistedStores, refreshShops } = require('../services/dataStore');
 const {
   ImageEditError,
   addImage,
@@ -12,13 +12,21 @@ const LOGIN_ERRORS = {
   blocked: [429, '로그인을 여러 번 실패했습니다. 15분 뒤에 다시 시도해 주세요.'],
 };
 
-function toAdminStore(shop) {
+/** INFO_STORE의 모든 가게. 웹사이트에 올리지 않는 가게는 pageUrl이 없습니다. */
+function getAdminStores() {
+  return [
+    ...getShops().map((shop) => toAdminStore(shop, `/shops/${encodeURIComponent(shop.id)}`)),
+    ...getUnlistedStores().map((store) => toAdminStore(store, null)),
+  ].sort((a, b) => a.storeNo - b.storeNo);
+}
+
+function toAdminStore(shop, pageUrl) {
   return {
     storeNo: shop.storeNo,
     name: shop.name,
     district: shop.district,
     category: shop.category,
-    pageUrl: `/shops/${encodeURIComponent(shop.id)}`,
+    pageUrl,
     images: shop.images.map((url) => ({
       url,
       fileName: decodeURIComponent(url.split('?')[0].split('/').pop()),
@@ -27,7 +35,7 @@ function toAdminStore(shop) {
 }
 
 function findStore(storeNo) {
-  return getShops().find((shop) => shop.storeNo === Number(storeNo));
+  return getAdminStores().find((store) => store.storeNo === Number(storeNo));
 }
 
 function renderLogin(res, status = 200, error = '') {
@@ -60,7 +68,7 @@ function handleLogout(req, res) {
 
 async function listStores(req, res) {
   await refreshShops();
-  res.json({ stores: getShops().map(toAdminStore) });
+  res.json({ stores: getAdminStores() });
 }
 
 /** 사진을 바꾼 뒤 사이트에 바로 반영하고 바뀐 가게 정보를 돌려줍니다. */
@@ -75,7 +83,7 @@ function handleEdit(edit) {
     try {
       await edit(store, req);
       await refreshShops();
-      res.json({ store: toAdminStore(findStore(store.storeNo) || store) });
+      res.json({ store: findStore(store.storeNo) || store });
     } catch (error) {
       if (error instanceof ImageEditError) {
         return res.status(error.status).json({ error: error.message });
@@ -105,7 +113,7 @@ const saveImageOrder = handleEdit((store, req) => {
 
 const removeImage = handleEdit((store, req) => deleteImage(
   store.storeNo,
-  toAdminStore(store).images.map((image) => image.fileName),
+  store.images.map((image) => image.fileName),
   req.params.fileName
 ));
 

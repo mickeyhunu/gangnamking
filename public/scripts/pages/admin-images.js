@@ -125,7 +125,7 @@
 
       text.append(
         create('span', 'store__name', store.name),
-        create('span', 'muted', `${store.district} · ${store.category}`)
+        create('span', 'muted', `${store.district} · ${store.category}${store.pageUrl ? '' : ' · 사이트에 없음'}`)
       );
       button.type = 'button';
       button.setAttribute('aria-current', String(store.storeNo === selectedNo));
@@ -253,8 +253,9 @@
     }
 
     find('store-name').textContent = store.name;
-    find('store-info').textContent = `${store.district} · ${store.category} · 사진 ${store.images.length}장`;
-    find('store-link').href = store.pageUrl;
+    find('store-info').textContent = `${store.district} · ${store.category} · 사진 ${store.images.length}장${store.pageUrl ? '' : ' · 사이트에 올리지 않는 업종'}`;
+    find('store-link').hidden = !store.pageUrl;
+    find('store-link').href = store.pageUrl || '';
     find('help').hidden = !store.images.length;
     photos.replaceChildren(...store.images.map((image, index) => createPhoto(store, image, index)));
   }
