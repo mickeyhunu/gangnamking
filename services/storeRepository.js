@@ -268,7 +268,7 @@ function mergeStoreDetail(store, priceRows, images) {
     ...store,
     oldSlugs: OLD_SLUGS[store.storeNo] || [],
     manager: MANAGER,
-    images,
+    ...images,
     prices: mapPrices(priceRows),
   };
 
@@ -281,7 +281,7 @@ function mergeStoreDetail(store, priceRows, images) {
 
 /** shops는 웹사이트에 올리는 가게, unlistedStores는 사진 관리 페이지에만 나오는 가게입니다. */
 async function fetchStores() {
-  const [[storeRows], [priceRows], imageUrls] = await Promise.all([
+  const [[storeRows], [priceRows], { photos, profiles }] = await Promise.all([
     pool.query(STORE_QUERY),
     pool.query(PRICE_QUERY),
     fetchStoreImageUrls(),
@@ -291,11 +291,16 @@ async function fetchStores() {
   const stores = storeRows.map(mapStoreRow).filter(Boolean);
   const isListed = (store) => !EXCLUDED_CATEGORIES.includes(store.category);
 
+  const getImages = ({ storeNo }) => ({
+    images: photos.get(storeNo) || [],
+    profileImage: profiles.get(storeNo) || null,
+  });
+
   const shops = stores.filter(isListed).map((store) => {
     const shop = mergeStoreDetail(
       store,
       priceRows.filter((row) => row.storeNo === store.storeNo),
-      imageUrls.get(store.storeNo) || []
+      getImages(store)
     );
 
     return { ...shop, translations: buildTranslations(shop, translator) };
@@ -303,7 +308,7 @@ async function fetchStores() {
 
   const unlistedStores = stores.filter((store) => !isListed(store)).map((store) => ({
     ...store,
-    images: imageUrls.get(store.storeNo) || [],
+    ...getImages(store),
   }));
 
   return { shops, unlistedStores, missing: translator.missing };

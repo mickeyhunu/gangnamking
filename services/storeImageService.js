@@ -9,6 +9,9 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.avif': 'image/avif',
 };
+// profile.*는 mnms-prod의 가게 프로필(로고)이라 가게 사진과 따로 다룹니다.
+const PROFILE_CONDITION = "fileName LIKE 'profile.%'";
+const STORE_PHOTO_CONDITION = `NOT (${PROFILE_CONDITION})`;
 const LIST_QUERY = 'SELECT storeNo, fileName, updatedAt FROM chatBot_DB.INFO_STORE_IMAGE';
 const IMAGE_QUERY = 'SELECT image FROM chatBot_DB.INFO_STORE_IMAGE WHERE storeNo = ? AND fileName = ?';
 
@@ -27,16 +30,21 @@ function isMainImage(fileName) {
   return fileName.toLowerCase().startsWith('main.');
 }
 
+function isProfileImage(fileName) {
+  return fileName.toLowerCase().startsWith('profile.');
+}
+
 /** 대표 이미지(main.*)를 맨 앞에 두고 나머지는 파일 이름 순서로 정렬합니다. */
 function compareImages(a, b) {
   return Number(isMainImage(b.fileName)) - Number(isMainImage(a.fileName))
     || a.fileName.localeCompare(b.fileName, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-/** 가게 번호별 이미지 주소 목록. 이미지 자체는 요청이 올 때만 읽습니다. */
+/** 가게 번호별 사진 주소 목록(photos)과 프로필 주소(profiles). 이미지 자체는 요청이 올 때만 읽습니다. */
 async function fetchStoreImageUrls() {
   const [rows] = await pool.query(LIST_QUERY);
-  const urls = new Map();
+  const photos = new Map();
+  const profiles = new Map();
   const nextVersions = new Map();
 
   rows.filter((row) => getMimeType(row.fileName)).sort(compareImages).forEach((row) => {
@@ -44,7 +52,12 @@ async function fetchStoreImageUrls() {
     const version = new Date(row.updatedAt).getTime().toString(36);
     const url = `/shop-images/${row.storeNo}/${encodeURIComponent(row.fileName)}?v=${version}`;
     nextVersions.set(`${row.storeNo}/${row.fileName}`, version);
-    urls.set(row.storeNo, [...(urls.get(row.storeNo) || []), url]);
+
+    if (isProfileImage(row.fileName)) {
+      profiles.set(row.storeNo, url);
+    } else {
+      photos.set(row.storeNo, [...(photos.get(row.storeNo) || []), url]);
+    }
   });
 
   cache.forEach((image, key) => {
@@ -54,7 +67,7 @@ async function fetchStoreImageUrls() {
   });
   versions = nextVersions;
 
-  return urls;
+  return { photos, profiles };
 }
 
 function saveToCache(key, image) {
@@ -95,6 +108,8 @@ async function fetchStoreImage(storeNo, fileName) {
 }
 
 module.exports = {
+  PROFILE_CONDITION,
+  STORE_PHOTO_CONDITION,
   getMimeType,
   fetchStoreImageUrls,
   fetchStoreImage,

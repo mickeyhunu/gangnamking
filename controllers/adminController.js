@@ -5,6 +5,8 @@ const {
   addImage,
   reorderImages,
   deleteImage,
+  saveProfile,
+  deleteProfile,
 } = require('../services/storeImageEditor');
 
 const LOGIN_ERRORS = {
@@ -27,6 +29,7 @@ function toAdminStore(shop, pageUrl) {
     district: shop.district,
     category: shop.category,
     pageUrl,
+    profileImage: shop.profileImage,
     images: shop.images.map((url) => ({
       url,
       fileName: decodeURIComponent(url.split('?')[0].split('/').pop()),
@@ -93,13 +96,19 @@ function handleEdit(edit) {
   };
 }
 
-const uploadImage = handleEdit((store, req) => {
+function getUploadedFile(req) {
   if (!Buffer.isBuffer(req.body) || !req.body.length) {
     throw new ImageEditError('사진 파일이 없습니다.');
   }
 
-  return addImage(store.storeNo, req.body);
-});
+  return req.body;
+}
+
+const uploadImage = handleEdit((store, req) => addImage(store.storeNo, getUploadedFile(req)));
+
+const uploadProfile = handleEdit((store, req) => saveProfile(store.storeNo, getUploadedFile(req)));
+
+const removeProfile = handleEdit((store) => deleteProfile(store.storeNo));
 
 const saveImageOrder = handleEdit((store, req) => {
   const { fileNames } = req.body || {};
@@ -138,5 +147,7 @@ module.exports = {
   uploadImage,
   saveImageOrder,
   removeImage,
+  uploadProfile,
+  removeProfile,
   handleAdminError,
 };

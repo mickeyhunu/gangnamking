@@ -38,6 +38,19 @@
             <a class="button" target="_blank" rel="noopener" data-store-link>가게 페이지 보기</a>
           </div>
 
+          <div class="profile" data-profile>
+            <img class="profile__image" alt="" data-profile-image />
+            <span class="profile__image" data-profile-empty>없음</span>
+            <div class="profile__text">
+              <h3>프로필 (로고)</h3>
+              <div class="profile__actions">
+                <button class="button" type="button" data-profile-upload>올리기</button>
+                <button class="button button--danger" type="button" data-profile-delete>삭제</button>
+              </div>
+            </div>
+            <input type="file" accept="image/*" hidden data-profile-input />
+          </div>
+
           <label class="dropzone" data-dropzone>
             <input class="visually-hidden" type="file" accept="image/*" multiple data-file-input />
             <strong>사진 올리기</strong>

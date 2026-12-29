@@ -1,10 +1,12 @@
 const path = require('path');
 const sharp = require('sharp');
 const { pool } = require('../config/db');
+const { PROFILE_CONDITION, STORE_PHOTO_CONDITION } = require('./storeImageService');
 
 const ALLOWED_FORMATS = ['jpeg', 'png', 'webp', 'gif', 'heif'];
 const MAX_IMAGE_BYTES = 16 * 1024 * 1024 - 1;
 const MAX_DIMENSION = 1600;
+const PROFILE_SIZE = 512;
 const MAX_IMAGES_PER_STORE = 60;
 const WEBP_QUALITY = 82;
 
@@ -16,7 +18,7 @@ class ImageEditError extends Error {
   }
 }
 
-async function convertToWebp(original) {
+async function readMetadata(original) {
   let metadata;
 
   try {
@@ -25,11 +27,15 @@ async function convertToWebp(original) {
     throw new ImageEditError('사진 파일을 열 수 없습니다.');
   }
 
-  const { format, width, height, pages = 1, pageHeight = height } = metadata;
-
-  if (!ALLOWED_FORMATS.includes(format)) {
+  if (!ALLOWED_FORMATS.includes(metadata.format)) {
     throw new ImageEditError('JPG, PNG, WebP, GIF, AVIF 사진만 올릴 수 있습니다.');
   }
+
+  return metadata;
+}
+
+async function convertToWebp(original) {
+  const { format, width, height, pages = 1, pageHeight = height } = await readMetadata(original);
 
   // 이미 WebP인 사진을 다시 압축하면 화질만 떨어집니다.
   if (format === 'webp' && Math.max(width, pageHeight) <= MAX_DIMENSION) {
@@ -57,6 +63,21 @@ async function convertToWebp(original) {
   return converted;
 }
 
+/** 프로필은 가운데를 정사각형으로 잘라 저장합니다. */
+async function convertToProfile(original) {
+  await readMetadata(original);
+
+  try {
+    return await sharp(original)
+      .rotate()
+      .resize({ width: PROFILE_SIZE, height: PROFILE_SIZE, fit: 'cover' })
+      .webp({ quality: WEBP_QUALITY })
+      .toBuffer();
+  } catch (error) {
+    throw new ImageEditError('사진을 변환할 수 없습니다. 파일이 손상되었을 수 있습니다.');
+  }
+}
+
 // 같은 가게의 변경은 한 번에 하나씩 처리합니다.
 const queues = new Map();
 
@@ -71,17 +92,13 @@ function runInOrder(storeNo, task) {
   return result;
 }
 
-function editImages(storeNo, edit) {
+function runTransaction(storeNo, edit) {
   return runInOrder(storeNo, async () => {
     const connection = await pool.getConnection();
 
     try {
       await connection.beginTransaction();
-      const [rows] = await connection.query(
-        'SELECT fileName FROM chatBot_DB.INFO_STORE_IMAGE WHERE storeNo = ? FOR UPDATE',
-        [storeNo]
-      );
-      await edit(connection, rows.map((row) => row.fileName));
+      await edit(connection);
       await connection.commit();
     } catch (error) {
       await connection.rollback();
@@ -89,6 +106,16 @@ function editImages(storeNo, edit) {
     } finally {
       connection.release();
     }
+  });
+}
+
+function editImages(storeNo, edit) {
+  return runTransaction(storeNo, async (connection) => {
+    const [rows] = await connection.query(
+      `SELECT fileName FROM chatBot_DB.INFO_STORE_IMAGE WHERE storeNo = ? AND ${STORE_PHOTO_CONDITION} FOR UPDATE`,
+      [storeNo]
+    );
+    await edit(connection, rows.map((row) => row.fileName));
   });
 }
 
@@ -168,6 +195,35 @@ async function deleteImage(storeNo, orderedNames, fileName) {
   });
 }
 
+async function removeProfile(connection, storeNo) {
+  const [result] = await connection.query(
+    `DELETE FROM chatBot_DB.INFO_STORE_IMAGE WHERE storeNo = ? AND ${PROFILE_CONDITION}`,
+    [storeNo]
+  );
+  return result.affectedRows;
+}
+
+/** 프로필은 가게마다 한 장이라 새로 올리면 바뀝니다. */
+async function saveProfile(storeNo, original) {
+  const image = await convertToProfile(original);
+
+  await runTransaction(storeNo, async (connection) => {
+    await removeProfile(connection, storeNo);
+    await connection.query(
+      'INSERT INTO chatBot_DB.INFO_STORE_IMAGE (storeNo, fileName, image) VALUES (?, ?, ?)',
+      [storeNo, 'profile.webp', image]
+    );
+  });
+}
+
+async function deleteProfile(storeNo) {
+  await runTransaction(storeNo, async (connection) => {
+    if (!await removeProfile(connection, storeNo)) {
+      throw new ImageEditError('이미 삭제된 프로필입니다. 새로고침해 주세요.', 409);
+    }
+  });
+}
+
 module.exports = {
   ImageEditError,
   MAX_IMAGE_BYTES,
@@ -175,4 +231,6 @@ module.exports = {
   addImage,
   reorderImages,
   deleteImage,
+  saveProfile,
+  deleteProfile,
 };

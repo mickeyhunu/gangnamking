@@ -14,6 +14,8 @@
   const photos = find('photos');
   const dropzone = find('dropzone');
   const fileInput = find('file-input');
+  const profile = find('profile');
+  const profileInput = find('profile-input');
   const status = find('status');
 
   let stores = [];
@@ -241,6 +243,44 @@
     return item;
   }
 
+  function renderProfile(store) {
+    const hasProfile = Boolean(store.profileImage);
+    const image = find('profile-image');
+    image.hidden = !hasProfile;
+    image.alt = `${store.name} 프로필`;
+    if (hasProfile) {
+      image.src = store.profileImage;
+    }
+    find('profile-empty').hidden = hasProfile;
+    find('profile-upload').textContent = hasProfile ? '바꾸기' : '올리기';
+    find('profile-delete').hidden = !hasProfile;
+  }
+
+  function uploadProfile(file) {
+    const storeNo = selectedNo;
+
+    if (!file || storeNo === null) {
+      return;
+    }
+
+    runEdit(async () => {
+      const photo = await shrinkPhoto(file);
+      return request(`/stores/${storeNo}/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': photo.type },
+        body: photo,
+      });
+    }, '프로필을 저장했습니다.');
+  }
+
+  function deleteProfile() {
+    const store = getSelected();
+
+    if (window.confirm(`${store.name}의 프로필을 삭제할까요?\n미드나잇맨즈에서도 사라지고, 삭제하면 되돌릴 수 없습니다.`)) {
+      runEdit(() => request(`/stores/${store.storeNo}/profile`, { method: 'DELETE' }), '프로필을 삭제했습니다.');
+    }
+  }
+
   function renderPanel() {
     const store = getSelected();
     panel.hidden = !store;
@@ -257,6 +297,7 @@
     find('store-link').hidden = !store.pageUrl;
     find('store-link').href = store.pageUrl || '';
     find('help').hidden = !store.images.length;
+    renderProfile(store);
     photos.replaceChildren(...store.images.map((image, index) => createPhoto(store, image, index)));
   }
 
@@ -382,24 +423,38 @@
     fileInput.value = '';
   });
 
+  find('profile-upload').addEventListener('click', () => profileInput.click());
+  find('profile-delete').addEventListener('click', deleteProfile);
+  profileInput.addEventListener('change', () => {
+    uploadProfile(profileInput.files[0]);
+    profileInput.value = '';
+  });
+
   // 파일을 빈 곳에 놓아도 브라우저가 사진을 열어 페이지를 벗어나지 않게 합니다.
   const hasFiles = (event) => event.dataTransfer && [...event.dataTransfer.types].includes('Files');
+  const showDropTarget = (target) => {
+    const isProfile = profile.contains(target);
+    profile.classList.toggle('profile--over', isProfile);
+    dropzone.classList.toggle('dropzone--over', !isProfile && editor.contains(target));
+  };
   document.addEventListener('dragover', (event) => {
     if (hasFiles(event)) {
       event.preventDefault();
-      dropzone.classList.toggle('dropzone--over', editor.contains(event.target));
+      showDropTarget(event.target);
     }
   });
   document.addEventListener('dragleave', (event) => {
     if (!event.relatedTarget) {
-      dropzone.classList.remove('dropzone--over');
+      showDropTarget(null);
     }
   });
   document.addEventListener('drop', (event) => {
-    dropzone.classList.remove('dropzone--over');
+    showDropTarget(null);
     if (hasFiles(event)) {
       event.preventDefault();
-      if (editor.contains(event.target)) {
+      if (profile.contains(event.target)) {
+        uploadProfile(event.dataTransfer.files[0]);
+      } else if (editor.contains(event.target)) {
         uploadFiles(event.dataTransfer.files);
       }
     }
